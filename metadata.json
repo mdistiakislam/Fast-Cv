@@ -1,0 +1,6 @@
+{
+  "name": "FAST CV - Professional CV Builder",
+  "description": "Fast, modern, and ATS-friendly professional CV builder with real-time A4 preview, multiple layouts, AI resume analysis, bullet enhancer, margin presets, QR contact code, bullet styles, and reliable PDF export.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
