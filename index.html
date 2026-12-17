@@ -240,7 +240,7 @@
                 </div>
 
                 <!-- Auto-save Pill -->
-                <div id="savedIndicator" class="flex shrink-0 items-center gap-1.5 px-2 py-1 min-h-[40px] rounded-xl bg-slate-100/80 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 text-[11px] font-semibold border border-slate-200/60 dark:border-slate-700/40 whitespace-nowrap" title="Your CV is saved in this browser"><span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span><span class="hidden sm:inline">Saved in this browser</span><span id="savedTime" class="tabular-nums"></span></div>
+                <div id="savedIndicator" class="flex shrink-0 items-center gap-1.5 px-2 py-1 min-h-[40px] rounded-xl bg-slate-100/80 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 text-[11px] font-semibold border border-slate-200/60 dark:border-slate-700/40 whitespace-nowrap" title="Your CV is saved in this browser"><span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span><span class="hidden md:inline">Saved in this browser</span><span id="savedTime" class="tabular-nums"></span></div>
             </div>
 
             <!-- Action Toolbar: Rearranged Buttons & Icons -->
@@ -271,8 +271,8 @@
                 <div class="relative inline-block text-left" id="exportDropdownContainer">
                     <button onclick="toggleExportMenu()" id="btnExportDropdown" class="px-3 sm:px-4 min-h-[40px] min-w-[40px] justify-center rounded-xl text-xs font-extrabold text-white bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 shadow-md shadow-blue-500/25 transition flex items-center gap-2" aria-label="Download CV" aria-haspopup="true">
                         <svg class="icon w-4 h-4" aria-hidden="true"><use href="#i-download"></use></svg>
-                        <span class="hidden sm:inline">Download</span>
-                        <span class="hidden sm:inline-flex"><svg class="icon w-3.5 h-3.5" aria-hidden="true"><use href="#i-chevron"></use></svg></span>
+                        <span class="hidden md:inline">Download</span>
+                        <span class="hidden md:inline-flex"><svg class="icon w-3.5 h-3.5" aria-hidden="true"><use href="#i-chevron"></use></svg></span>
                     </button>
 
                     <!-- Dropdown Content -->
@@ -1031,7 +1031,7 @@
     </main>
 
     <footer class="no-print mt-10 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800">
-        <div class="max-w-[1600px] mx-auto px-4 py-4 text-center text-xs font-medium text-slate-600 dark:text-slate-300">© <span id="footerYear">2026</span> FAST CV · Developed by Md. Istiak Islam · Your CV is saved only in this browser.</div>
+        <div class="max-w-[1600px] mx-auto px-3 py-4 text-center text-[11px] sm:text-xs font-medium text-slate-600 dark:text-slate-300 whitespace-nowrap">© <span id="footerYear">2026</span> FAST CV · Developed by Md. Istiak Islam<span class="hidden sm:inline"> · Your CV is saved only in this browser.</span></div>
     </footer>
 
     <div id="drawerActionVerbs" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
