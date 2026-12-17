@@ -192,6 +192,8 @@ window.addEventListener('DOMContentLoaded', () => {
     if (inDate) inDate.placeholder = 'e.g. ' + todayLong();
 
     loadSavedData();
+    // Old sample data hardcoded this declaration date; refresh it to today.
+    if (inDate && inDate.value.trim() === '29 August 2026') inDate.value = todayLong();
     if (document.querySelectorAll('#workList > div').length === 0) {
         loadSampleData(true);
     } else {
