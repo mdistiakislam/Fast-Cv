@@ -1,4 +1,5 @@
-// FAST CV - High-Performance Modular Application Script
+// FAST CV - single-page A4 CV builder. Developed by Md. Istiak Islam.
+// No sign-up: CV data is saved only in the browser (localStorage).
 // Vector Brand SVGs & Platform Specifications
 const OFFICIAL_PLATFORMS = [
     {
@@ -121,6 +122,9 @@ let photoShape = 'shape-rounded';
 let isPhotoVisible = true;
 let debounceTimer = null;
 let qrCodeInstances = {};
+let qrTimer = null;
+let zoomManual = false;
+let lastExportTrigger = null;
 
 // Color Themes
 const THEMES = {
@@ -152,6 +156,20 @@ function safeGetValue(id, fallback = '') {
     return el && typeof el.value === 'string' ? el.value : fallback;
 }
 
+function escapeHtml(value) {
+    return String(value === undefined || value === null ? '' : value)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+function icon(name, cls = 'w-4 h-4') {
+    return `<svg class="icon ${cls}" aria-hidden="true"><use href="#i-${name}"></use></svg>`;
+}
+
+function todayLong() {
+    return new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+}
+
 // Debounced synchronization for smooth typing & responsive rendering
 function scheduleSync() {
     if (debounceTimer) cancelAnimationFrame(debounceTimer);
@@ -163,42 +181,48 @@ function scheduleSync() {
 
 // Initialize Application on DOM Ready
 window.addEventListener('DOMContentLoaded', () => {
-    // Check saved dark mode preference
     const isDark = localStorage.getItem('fastcv_darkmode') === 'true';
-    if (isDark) {
-        document.documentElement.classList.add('dark');
-    } else {
-        document.documentElement.classList.remove('dark');
-    }
+    document.documentElement.classList.toggle('dark', isDark);
     updateThemeToggleUI(isDark);
 
-    initResponsiveZoom();
-    loadSavedData();
+    const yearEl = document.getElementById('footerYear');
+    if (yearEl) yearEl.textContent = new Date().getFullYear();
+    updateDateFormatExamples();
+    const inDate = document.getElementById('inDate');
+    if (inDate) inDate.placeholder = 'e.g. ' + todayLong();
 
+    loadSavedData();
     if (document.querySelectorAll('#workList > div').length === 0) {
-        loadSampleData();
+        loadSampleData(true);
     } else {
         sync();
     }
     updateStyling();
+    requestAnimationFrame(() => fitPreviewToWidth());
 
-    // Responsive auto zoom on resize with passive listener
     window.addEventListener('resize', () => {
-        if (window.innerWidth < 1024) {
-            fitPreviewToWidth();
-        }
+        if (!zoomManual) fitPreviewToWidth();
     }, { passive: true });
 
-    // Close export dropdown on click outside
     document.addEventListener('click', (e) => {
         const container = document.getElementById('exportDropdownContainer');
-        if (container && !container.contains(e.target)) {
-            closeExportMenu();
+        if (container && !container.contains(e.target)) closeExportMenu();
+        const bar = document.getElementById('customColorBar');
+        const btn = document.getElementById('btnCustomColors');
+        if (bar && !bar.classList.contains('hidden') && !bar.contains(e.target) && btn && !btn.contains(e.target)) {
+            closeCustomColorBar();
         }
     });
 
-    // Keyboard Shortcuts (Ctrl+S for save/export, Ctrl+P for print)
-    window.addEventListener('keydown', (e) => {
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+            const menu = document.getElementById('exportMenu');
+            if (menu && !menu.classList.contains('hidden')) { closeExportMenu(true); return; }
+            const bar = document.getElementById('customColorBar');
+            if (bar && !bar.classList.contains('hidden')) { closeCustomColorBar(true); return; }
+            const drawer = document.getElementById('drawerActionVerbs');
+            if (drawer && !drawer.classList.contains('hidden')) closeActionVerbsDrawer(true);
+        }
         if ((e.ctrlKey || e.metaKey) && e.key === 's') {
             e.preventDefault();
             downloadPDF();
@@ -206,15 +230,38 @@ window.addEventListener('DOMContentLoaded', () => {
     });
 });
 
+function updateDateFormatExamples() {
+    const sel = document.getElementById('selectDateFormat');
+    if (!sel) return;
+    const today = todayLong();
+    const labels = {
+        'mon-yyyy': 'Mon YYYY', 'month-yyyy': 'Month YYYY', 'yyyy-mm': 'YYYY-MM',
+        'mm-yyyy': 'MM/YYYY', 'yyyy': 'YYYY', 'dd-month-yyyy': 'DD Month YYYY',
+        'dd-mm-yyyy': 'DD/MM/YYYY', 'original': 'Original / Custom'
+    };
+    Array.from(sel.options).forEach(opt => {
+        const base = labels[opt.value] || opt.textContent;
+        opt.textContent = opt.value === 'original' ? base : `${base} (${formatSingleDate(today, opt.value)})`;
+    });
+}
+
 // Dropdown Handlers
 function toggleExportMenu() {
     const menu = document.getElementById('exportMenu');
-    if (menu) menu.classList.toggle('hidden');
+    const btn = document.getElementById('btnExportDropdown');
+    if (!menu) return;
+    const opening = menu.classList.contains('hidden');
+    menu.classList.toggle('hidden');
+    if (btn) btn.setAttribute('aria-expanded', opening ? 'true' : 'false');
+    if (opening) lastExportTrigger = btn;
 }
 
-function closeExportMenu() {
+function closeExportMenu(returnFocus = false) {
     const menu = document.getElementById('exportMenu');
+    const btn = document.getElementById('btnExportDropdown');
     if (menu) menu.classList.add('hidden');
+    if (btn) btn.setAttribute('aria-expanded', 'false');
+    if (returnFocus && lastExportTrigger) lastExportTrigger.focus();
 }
 
 // Modern Dark/Light Mode Toggle Switch
@@ -225,24 +272,10 @@ function toggleDarkMode() {
 }
 
 function updateThemeToggleUI(isDark) {
-    const thumb = document.getElementById('themeToggleThumb');
     const sunIcon = document.getElementById('themeSunIcon');
     const moonIcon = document.getElementById('themeMoonIcon');
-    if (thumb) {
-        if (isDark) {
-            thumb.classList.add('translate-x-6');
-            thumb.classList.remove('translate-x-0');
-        } else {
-            thumb.classList.remove('translate-x-6');
-            thumb.classList.add('translate-x-0');
-        }
-    }
-    if (sunIcon && moonIcon) {
-        sunIcon.classList.toggle('opacity-100', !isDark);
-        sunIcon.classList.toggle('opacity-30', isDark);
-        moonIcon.classList.toggle('opacity-100', isDark);
-        moonIcon.classList.toggle('opacity-30', !isDark);
-    }
+    if (sunIcon) sunIcon.classList.toggle('hidden', isDark);
+    if (moonIcon) moonIcon.classList.toggle('hidden', !isDark);
 }
 
 // Mobile View Mode Switcher
@@ -255,57 +288,55 @@ function setViewMode(mode) {
     if (mode === 'editor') {
         if (editor) editor.classList.remove('hidden');
         if (preview) preview.classList.add('hidden');
-        if (btnEd) btnEd.className = "flex-1 sm:flex-none px-4 py-1.5 rounded-lg text-xs font-bold bg-white dark:bg-slate-700 text-blue-600 dark:text-blue-400 shadow-sm transition";
-        if (btnPr) btnPr.className = "flex-1 sm:flex-none px-4 py-1.5 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 transition";
+        if (btnEd) btnEd.className = "flex-1 sm:flex-none px-4 min-h-[44px] rounded-lg text-xs font-bold bg-white dark:bg-slate-700 text-blue-600 dark:text-blue-400 shadow-sm transition flex items-center justify-center gap-1.5";
+        if (btnPr) btnPr.className = "flex-1 sm:flex-none px-4 min-h-[44px] rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 transition flex items-center justify-center gap-1.5";
     } else {
         if (editor) editor.classList.add('hidden');
         if (preview) preview.classList.remove('hidden');
-        if (btnPr) btnPr.className = "flex-1 sm:flex-none px-4 py-1.5 rounded-lg text-xs font-bold bg-white dark:bg-slate-700 text-blue-600 dark:text-blue-400 shadow-sm transition";
-        if (btnEd) btnEd.className = "flex-1 sm:flex-none px-4 py-1.5 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 transition";
+        if (btnPr) btnPr.className = "flex-1 sm:flex-none px-4 min-h-[44px] rounded-lg text-xs font-bold bg-white dark:bg-slate-700 text-blue-600 dark:text-blue-400 shadow-sm transition flex items-center justify-center gap-1.5";
+        if (btnEd) btnEd.className = "flex-1 sm:flex-none px-4 min-h-[44px] rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 transition flex items-center justify-center gap-1.5";
         fitPreviewToWidth();
     }
 }
 
 // Zoom & Scaling Engine
 function initResponsiveZoom() {
-    if (window.innerWidth < 640) {
-        currentZoom = 0.44;
-    } else if (window.innerWidth < 1024) {
-        currentZoom = 0.65;
-    } else {
-        currentZoom = 0.78;
-    }
-    applyZoom();
+    fitPreviewToWidth();
 }
 
 function adjustZoom(delta) {
-    currentZoom = Math.max(0.35, Math.min(1.4, currentZoom + delta));
+    zoomManual = true;
+    currentZoom = Math.max(0.3, Math.min(1.4, currentZoom + delta));
     applyZoom();
 }
 
 function resetZoom() {
+    zoomManual = true;
     currentZoom = 1.0;
     applyZoom();
 }
 
 function fitPreviewToWidth() {
     const viewport = document.getElementById('previewViewport');
-    if (!viewport) return;
-    const containerWidth = viewport.clientWidth - 40;
-    const sheetPxWidth = 794;
-    currentZoom = Math.max(0.35, Math.min(1.2, containerWidth / sheetPxWidth));
+    if (!viewport || viewport.clientWidth === 0) return;
+    zoomManual = false;
+    const containerWidth = viewport.clientWidth - 28;
+    currentZoom = Math.max(0.3, Math.min(1.2, containerWidth / 794));
     applyZoom();
 }
 
 function applyZoom() {
     const wrapper = document.getElementById('scaleWrapper');
     const label = document.getElementById('zoomLabel');
-    if (wrapper) {
-        wrapper.style.transform = `scale(${currentZoom})`;
+    const sheet = document.getElementById('cv-render');
+    if (wrapper && sheet) {
+        wrapper.style.width = `${794 * currentZoom}px`;
+        wrapper.style.height = `${1123 * currentZoom}px`;
+        wrapper.style.flexShrink = '0';
+        sheet.style.transform = `scale(${currentZoom})`;
+        sheet.style.transformOrigin = 'top left';
     }
-    if (label) {
-        label.innerText = `${Math.round(currentZoom * 100)}%`;
-    }
+    if (label) label.innerText = `${Math.round(currentZoom * 100)}%`;
 }
 
 // Layout Switcher
@@ -326,7 +357,9 @@ function changeLayout(layoutName) {
 
 // Font Switcher
 function changeFont(fontFamily) {
-    currentFont = fontFamily;
+    currentFont = fontFamily.includes('Hind Siliguri') || fontFamily.includes('Noto Sans Bengali')
+        ? fontFamily
+        : fontFamily.replace(/, (sans-serif|serif|monospace)$/, ", 'Hind Siliguri', 'Noto Sans Bengali', $1");
     const render = document.getElementById('cv-render');
     if (render) render.style.fontFamily = fontFamily;
     saveToLocalStorage();
@@ -532,7 +565,7 @@ function autoFormatAllInputDates() {
     }
 
     scheduleSync();
-    showToast(`Formatted ${count} date fields to ${currentDateFormat}`, '📅');
+    showToast(`Formatted ${count} date fields to ${currentDateFormat}`, 'check');
 }
 
 // Bullet Symbol Generator for Multi-line or Text Parsing
@@ -562,7 +595,7 @@ function formatBulletContent(rawText, style = currentBulletStyle) {
     
     // If only one line without existing bullet symbols, render clean paragraph
     if (lines.length === 1 && !lines[0].startsWith('•') && !lines[0].startsWith('-') && !lines[0].startsWith('*')) {
-        return `<p class="leading-relaxed font-normal text-slate-600 dark:text-slate-300 text-justify">${lines[0]}</p>`;
+        return `<p class="leading-relaxed font-normal text-slate-600 dark:text-slate-300 text-justify">${escapeHtml(lines[0])}</p>`;
     }
 
     // Render formatted list with chosen bullet style
@@ -573,7 +606,7 @@ function formatBulletContent(rawText, style = currentBulletStyle) {
         return `
             <div class="flex items-start gap-1.5 mb-1 last:mb-0">
                 <span class="bullet-symbol shrink-0 select-none text-blue-600 font-bold leading-tight">${symbol}</span>
-                <span class="leading-relaxed font-normal text-slate-600 dark:text-slate-300 text-justify flex-1">${clean}</span>
+                <span class="leading-relaxed font-normal text-slate-600 dark:text-slate-300 text-justify flex-1">${escapeHtml(clean)}</span>
             </div>
         `;
     }).join('');
@@ -618,9 +651,9 @@ function updateQRCodePreview() {
         qrContent = `BEGIN:VCARD\nVERSION:3.0\nFN:${name}\nTITLE:${job}\nTEL;TYPE=CELL:${phone}\nEMAIL;TYPE=INTERNET:${email}\nADR;TYPE=WORK:;;${address};;;;\nEND:VCARD`;
     } else if (currentQRType === 'portfolio') {
         const firstSocial = document.querySelector('#socialMediaList .social-value');
-        qrContent = firstSocial && firstSocial.value.trim() ? firstSocial.value.trim() : (email ? `mailto:${email}` : `https://fastcv.app`);
+        qrContent = firstSocial && firstSocial.value.trim() ? firstSocial.value.trim() : (email ? `mailto:${email}` : `https://fastcv.pro.bd/`);
     } else {
-        qrContent = safeGetValue('inQrCustom', '').trim() || `https://fastcv.app`;
+        qrContent = safeGetValue('inQrCustom', '').trim() || `https://fastcv.pro.bd/`;
     }
 
     const qrTargets = [
@@ -647,6 +680,11 @@ function updateQRCodePreview() {
             }
         }
     });
+}
+
+function scheduleQRUpdate() {
+    if (qrTimer) clearTimeout(qrTimer);
+    qrTimer = setTimeout(updateQRCodePreview, 350);
 }
 
 // CV Strength Meter & Completeness Calculation
@@ -702,7 +740,7 @@ function updateCVStrength() {
     const badge = document.getElementById('cvScoreBadge');
     if (badge) {
         if (score >= 90) {
-            badge.innerText = "All-Star ATS";
+            badge.innerText = "Complete";
             badge.className = "px-2 py-0.5 text-[10px] font-black rounded-md bg-emerald-100 dark:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300";
         } else if (score >= 70) {
             badge.innerText = "Strong";
@@ -720,8 +758,8 @@ function updateCVStrength() {
             const isDone = checklist[key];
             const icon = item.querySelector('.chk-icon');
             if (icon) {
-                icon.innerText = isDone ? '✓' : '○';
-                icon.className = isDone ? 'chk-icon text-emerald-500 font-bold' : 'chk-icon text-slate-400 font-normal';
+                icon.innerHTML = iconSvg(isDone);
+                icon.className = isDone ? 'chk-icon text-emerald-500 inline-flex' : 'chk-icon text-slate-400 inline-flex';
             }
         }
     });
@@ -735,12 +773,16 @@ function updateCVStrength() {
         const isOverflow = render.scrollHeight > render.clientHeight + 10;
         if (isOverflow) {
             pageFitDot.className = "w-2 h-2 rounded-full bg-amber-500 animate-ping";
-            pageFitLabel.innerHTML = `<span class="text-amber-600 dark:text-amber-400 font-bold">⚠️ Dense Content: Consider Compact Margin</span>`;
+            pageFitLabel.innerHTML = `<span class="text-amber-700 dark:text-amber-400 font-bold inline-flex items-center gap-1">${icon('alert', 'w-3.5 h-3.5')} Dense content: try Compact margin</span>`;
         } else {
             pageFitDot.className = "w-2 h-2 rounded-full bg-emerald-500";
             pageFitLabel.innerHTML = `A4 Page Fit: <strong class="text-emerald-600 dark:text-emerald-400 font-bold">Optimal 1-Page</strong>`;
         }
     }
+}
+
+function iconSvg(done) {
+    return icon(done ? 'check' : 'circle', 'w-3.5 h-3.5');
 }
 
 function toggleProgressDrawer() {
@@ -749,7 +791,7 @@ function toggleProgressDrawer() {
     const text = document.getElementById('progressDrawerToggleText');
     if (drawer) {
         const isHidden = drawer.classList.toggle('hidden');
-        if (arrow) arrow.innerText = isHidden ? '▾' : '▴';
+        if (arrow) arrow.style.transform = isHidden ? '' : 'rotate(180deg)';
         if (text) text.innerText = isHidden ? 'View Checklist' : 'Hide Checklist';
     }
 }
@@ -771,6 +813,15 @@ function applyPresetTheme(themeKey) {
 function toggleCustomColorBar() {
     const bar = document.getElementById('customColorBar');
     if (bar) bar.classList.toggle('hidden');
+}
+
+function closeCustomColorBar(returnFocus = false) {
+    const bar = document.getElementById('customColorBar');
+    if (bar) bar.classList.add('hidden');
+    if (returnFocus) {
+        const btn = document.getElementById('btnCustomColors');
+        if (btn) btn.focus();
+    }
 }
 
 function updateStyling() {
@@ -811,10 +862,21 @@ function handlePhotoUpload(e) {
     if (!file) return;
     const reader = new FileReader();
     reader.onload = (event) => {
-        photoDataUrl = event.target.result;
-        const outPhoto = document.getElementById('outPhoto');
-        if (outPhoto) outPhoto.src = photoDataUrl;
-        saveToLocalStorage();
+        const img = new Image();
+        img.onload = () => {
+            const maxSide = 800;
+            const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+            photoDataUrl = canvas.toDataURL('image/jpeg', 0.85);
+            const outPhoto = document.getElementById('outPhoto');
+            if (outPhoto) outPhoto.src = photoDataUrl;
+            saveToLocalStorage();
+        };
+        img.onerror = () => showToast('That image could not be read.', 'alert');
+        img.src = event.target.result;
     };
     reader.readAsDataURL(file);
 }
@@ -853,11 +915,9 @@ function createBox(containerId, html) {
     const parent = document.getElementById(containerId);
     if (!parent) return;
     const div = document.createElement('div');
-    div.className = "p-3 bg-slate-50 dark:bg-slate-800/60 rounded-xl border border-slate-200 dark:border-slate-700/60 relative group transition-all";
+    div.className = "p-3 pr-12 bg-slate-50 dark:bg-slate-800/60 rounded-xl border border-slate-200 dark:border-slate-700/60 relative group transition-all";
     div.innerHTML = html + `
-        <button type="button" onclick="this.parentElement.remove(); scheduleSync();" class="absolute top-2 right-2 text-slate-400 hover:text-rose-500 p-1 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/50 transition font-bold text-xs" title="Delete entry">
-            ✕
-        </button>
+        <button type="button" onclick="this.parentElement.remove(); scheduleSync();" class="absolute top-1.5 right-1.5 min-h-[40px] min-w-[40px] flex items-center justify-center text-slate-500 hover:text-rose-600 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/50 transition" title="Delete entry" aria-label="Delete entry">${icon('x', 'w-4 h-4')}</button>
     `;
     parent.appendChild(div);
     scheduleSync();
@@ -875,14 +935,14 @@ function addSocialLink(data = {}) {
     const targetPlatform = OFFICIAL_PLATFORMS.find(p => p.id === platformId) || OFFICIAL_PLATFORMS[0];
 
     createBox('socialMediaList', `
-        <div class="flex flex-col sm:flex-row items-center gap-2 pr-6">
+        <div class="flex flex-col sm:flex-row items-center gap-2">
             <div class="flex items-center gap-1.5 w-full sm:w-48 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-2 py-1">
                 <span class="social-icon-preview text-slate-700 dark:text-slate-300 flex items-center justify-center">${targetPlatform.svg}</span>
                 <select class="social-platform flex-1 text-xs font-bold bg-transparent outline-none text-slate-900 dark:text-slate-100 cursor-pointer" onchange="updateSocialIconPreview(this); scheduleSync();">
                     ${optionsHtml}
                 </select>
             </div>
-            <input type="text" placeholder="${targetPlatform.placeholder}" value="${value}" class="social-value flex-1 w-full px-2.5 py-1.5 text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg outline-none text-slate-900 dark:text-slate-100" oninput="scheduleSync()">
+            <input type="text" placeholder="${targetPlatform.placeholder}" value="${value}" class="social-value flex-1 min-w-0 w-full px-2.5 py-1.5 text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg outline-none text-slate-900 dark:text-slate-100" oninput="scheduleSync()">
         </div>
     `);
 }
@@ -899,75 +959,72 @@ function updateSocialIconPreview(selectEl) {
 
 function addWork(data = {}) {
     createBox('workList', `
-        <div class="flex items-center justify-between mb-1.5 pr-6">
+        <div class="flex items-center justify-between mb-1.5">
             <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Position Details</span>
-            <button type="button" onclick="openAiBulletForEntry(this)" class="px-2 py-0.5 text-[10px] font-bold rounded-md bg-purple-50 hover:bg-purple-100 dark:bg-purple-950/60 dark:hover:bg-purple-900 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800 transition flex items-center gap-1">
-                <span>✨</span> AI Polish
-            </button>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-2 pr-6">
-            <input type="text" placeholder="Job Title / Role" value="${data.role || ''}" class="w-full px-2.5 py-1.5 text-xs font-bold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg outline-none text-slate-900 dark:text-slate-100 work-role" oninput="scheduleSync()">
-            <input type="text" placeholder="Company / Organization" value="${data.company || ''}" class="w-full px-2.5 py-1.5 text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg outline-none text-slate-900 dark:text-slate-100 work-comp" oninput="scheduleSync()">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-2">
+            <input type="text" placeholder="Job Title / Role" value="${escapeHtml(data.role || '')}" class="w-full px-2.5 py-1.5 text-xs font-bold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg outline-none text-slate-900 dark:text-slate-100 work-role" oninput="scheduleSync()">
+            <input type="text" placeholder="Company / Organization" value="${escapeHtml(data.company || '')}" class="w-full px-2.5 py-1.5 text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg outline-none text-slate-900 dark:text-slate-100 work-comp" oninput="scheduleSync()">
         </div>
         <div class="grid grid-cols-2 gap-2 mb-2">
-            <input type="text" placeholder="Start Date (e.g. 2022)" value="${data.start || ''}" class="w-full px-2.5 py-1.5 text-xs bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg outline-none text-slate-900 dark:text-slate-100 work-start" oninput="scheduleSync()">
-            <input type="text" placeholder="End Date (e.g. Present)" value="${data.end || ''}" class="w-full px-2.5 py-1.5 text-xs bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg outline-none text-slate-900 dark:text-slate-100 work-end" oninput="scheduleSync()">
+            <input type="text" placeholder="Start Date (e.g. 2022)" value="${escapeHtml(data.start || '')}" class="w-full px-2.5 py-1.5 text-xs bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg outline-none text-slate-900 dark:text-slate-100 work-start" oninput="scheduleSync()">
+            <input type="text" placeholder="End Date (e.g. Present)" value="${escapeHtml(data.end || '')}" class="w-full px-2.5 py-1.5 text-xs bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg outline-none text-slate-900 dark:text-slate-100 work-end" oninput="scheduleSync()">
         </div>
-        <textarea placeholder="Key accomplishments and technologies (press enter for multi-bullet formatting)..." rows="2" class="w-full px-2.5 py-1.5 text-xs bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg outline-none text-slate-900 dark:text-slate-100 leading-snug work-desc" oninput="scheduleSync()">${data.desc || ''}</textarea>
+        <textarea placeholder="Key accomplishments and technologies (press enter for multi-bullet formatting)..." rows="2" class="w-full px-2.5 py-1.5 text-xs bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg outline-none text-slate-900 dark:text-slate-100 leading-snug work-desc" oninput="scheduleSync()">${escapeHtml(data.desc || '')}</textarea>
     `);
 }
 
 function addEdu(data = {}) {
     createBox('eduList', `
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-2 pr-6">
-            <input type="text" placeholder="Degree (e.g. B.Sc in Computer Science)" value="${data.degree || ''}" class="w-full px-2.5 py-1.5 text-xs font-bold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg outline-none text-slate-900 dark:text-slate-100 edu-deg" oninput="scheduleSync()">
-            <input type="text" placeholder="University / Institution" value="${data.inst || ''}" class="w-full px-2.5 py-1.5 text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg outline-none text-slate-900 dark:text-slate-100 edu-inst" oninput="scheduleSync()">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-2">
+            <input type="text" placeholder="Degree (e.g. B.Sc in Computer Science)" value="${escapeHtml(data.degree || '')}" class="w-full px-2.5 py-1.5 text-xs font-bold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg outline-none text-slate-900 dark:text-slate-100 edu-deg" oninput="scheduleSync()">
+            <input type="text" placeholder="University / Institution" value="${escapeHtml(data.inst || '')}" class="w-full px-2.5 py-1.5 text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg outline-none text-slate-900 dark:text-slate-100 edu-inst" oninput="scheduleSync()">
         </div>
         <div class="grid grid-cols-3 gap-2">
-            <input type="text" placeholder="Year (e.g. 2018 - 2022)" value="${data.year || ''}" class="w-full px-2.5 py-1.5 text-xs bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg outline-none text-slate-900 dark:text-slate-100 edu-year" oninput="scheduleSync()">
-            <input type="text" placeholder="Grade / GPA" value="${data.gpa || ''}" class="w-full px-2.5 py-1.5 text-xs bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg outline-none text-slate-900 dark:text-slate-100 edu-gpa" oninput="scheduleSync()">
-            <input type="text" placeholder="Location" value="${data.loc || ''}" class="w-full px-2.5 py-1.5 text-xs bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg outline-none text-slate-900 dark:text-slate-100 edu-loc" oninput="scheduleSync()">
+            <input type="text" placeholder="Year (e.g. 2018 - 2022)" value="${escapeHtml(data.year || '')}" class="w-full px-2.5 py-1.5 text-xs bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg outline-none text-slate-900 dark:text-slate-100 edu-year" oninput="scheduleSync()">
+            <input type="text" placeholder="Grade / GPA" value="${escapeHtml(data.gpa || '')}" class="w-full px-2.5 py-1.5 text-xs bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg outline-none text-slate-900 dark:text-slate-100 edu-gpa" oninput="scheduleSync()">
+            <input type="text" placeholder="Location" value="${escapeHtml(data.loc || '')}" class="w-full px-2.5 py-1.5 text-xs bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg outline-none text-slate-900 dark:text-slate-100 edu-loc" oninput="scheduleSync()">
         </div>
     `);
 }
 
 function addProject(data = {}) {
     createBox('projectList', `
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-2 pr-6">
-            <input type="text" placeholder="Project Name" value="${data.name || ''}" class="w-full px-2.5 py-1.5 text-xs font-bold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg outline-none text-slate-900 dark:text-slate-100 proj-name" oninput="scheduleSync()">
-            <input type="text" placeholder="Tech / Link (e.g. Next.js, TypeScript)" value="${data.tech || ''}" class="w-full px-2.5 py-1.5 text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg outline-none text-slate-900 dark:text-slate-100 proj-tech" oninput="scheduleSync()">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-2">
+            <input type="text" placeholder="Project Name" value="${escapeHtml(data.name || '')}" class="w-full px-2.5 py-1.5 text-xs font-bold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg outline-none text-slate-900 dark:text-slate-100 proj-name" oninput="scheduleSync()">
+            <input type="text" placeholder="Tech / Link (e.g. Next.js, TypeScript)" value="${escapeHtml(data.tech || '')}" class="w-full px-2.5 py-1.5 text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg outline-none text-slate-900 dark:text-slate-100 proj-tech" oninput="scheduleSync()">
         </div>
-        <textarea placeholder="Brief description of the solution and measurable impact..." rows="2" class="w-full px-2.5 py-1.5 text-xs bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg outline-none text-slate-900 dark:text-slate-100 leading-snug proj-desc" oninput="scheduleSync()">${data.desc || ''}</textarea>
+        <textarea placeholder="Brief description of the solution and measurable impact..." rows="2" class="w-full px-2.5 py-1.5 text-xs bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg outline-none text-slate-900 dark:text-slate-100 leading-snug proj-desc" oninput="scheduleSync()">${escapeHtml(data.desc || '')}</textarea>
     `);
 }
 
 function addSkill(data = {}) {
     createBox('skillInputList', `
-        <div class="flex items-center gap-2 pr-6">
-            <input type="text" placeholder="Skill (e.g. TypeScript)" value="${data.name || ''}" class="flex-1 px-2.5 py-1.5 text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg outline-none text-slate-900 dark:text-slate-100 skill-name" oninput="scheduleSync()">
-            <input type="number" min="10" max="100" placeholder="%" value="${data.perc || 85}" class="w-16 px-2 py-1.5 text-xs font-bold text-center bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg outline-none text-slate-900 dark:text-slate-100 skill-perc" oninput="scheduleSync()">
+        <div class="flex items-center gap-2">
+            <input type="text" placeholder="Skill (e.g. TypeScript)" value="${escapeHtml(data.name || '')}" class="flex-1 min-w-0 px-2.5 py-1.5 text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg outline-none text-slate-900 dark:text-slate-100 skill-name" oninput="scheduleSync()">
+            <input type="number" min="10" max="100" placeholder="%" value="${escapeHtml(data.perc || 85)}" class="w-16 px-2 py-1.5 text-xs font-bold text-center bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg outline-none text-slate-900 dark:text-slate-100 skill-perc" oninput="scheduleSync()">
         </div>
     `);
 }
 
 function addLang(data = {}) {
     createBox('langInputList', `
-        <div class="flex items-center gap-2 pr-6">
-            <input type="text" placeholder="Language (e.g. English)" value="${data.name || ''}" class="flex-1 px-2.5 py-1.5 text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg outline-none text-slate-900 dark:text-slate-100 lang-name" oninput="scheduleSync()">
-            <input type="number" min="10" max="100" placeholder="%" value="${data.perc || 90}" class="w-16 px-2 py-1.5 text-xs font-bold text-center bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg outline-none text-slate-900 dark:text-slate-100 lang-perc" oninput="scheduleSync()">
+        <div class="flex items-center gap-2">
+            <input type="text" placeholder="Language (e.g. English)" value="${escapeHtml(data.name || '')}" class="flex-1 min-w-0 px-2.5 py-1.5 text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg outline-none text-slate-900 dark:text-slate-100 lang-name" oninput="scheduleSync()">
+            <input type="number" min="10" max="100" placeholder="%" value="${escapeHtml(data.perc || 90)}" class="w-16 px-2 py-1.5 text-xs font-bold text-center bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg outline-none text-slate-900 dark:text-slate-100 lang-perc" oninput="scheduleSync()">
         </div>
     `);
 }
 
 function addRef(data = {}) {
     createBox('refInputList', `
-        <div class="grid grid-cols-2 gap-2 mb-2 pr-6">
-            <input type="text" placeholder="Reference Name" value="${data.name || ''}" class="w-full px-2.5 py-1.5 text-xs font-bold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg outline-none text-slate-900 dark:text-slate-100 ref-name" oninput="scheduleSync()">
-            <input type="text" placeholder="Company & Title" value="${data.title || ''}" class="w-full px-2.5 py-1.5 text-xs bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg outline-none text-slate-900 dark:text-slate-100 ref-title" oninput="scheduleSync()">
+        <div class="grid grid-cols-2 gap-2 mb-2">
+            <input type="text" placeholder="Reference Name" value="${escapeHtml(data.name || '')}" class="w-full px-2.5 py-1.5 text-xs font-bold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg outline-none text-slate-900 dark:text-slate-100 ref-name" oninput="scheduleSync()">
+            <input type="text" placeholder="Company & Title" value="${escapeHtml(data.title || '')}" class="w-full px-2.5 py-1.5 text-xs bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg outline-none text-slate-900 dark:text-slate-100 ref-title" oninput="scheduleSync()">
         </div>
         <div class="grid grid-cols-2 gap-2">
-            <input type="text" placeholder="Email" value="${data.email || ''}" class="w-full px-2.5 py-1.5 text-xs bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg outline-none text-slate-900 dark:text-slate-100 ref-email" oninput="scheduleSync()">
-            <input type="text" placeholder="Phone" value="${data.phone || ''}" class="w-full px-2.5 py-1.5 text-xs bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg outline-none text-slate-900 dark:text-slate-100 ref-phone" oninput="scheduleSync()">
+            <input type="text" placeholder="Email" value="${escapeHtml(data.email || '')}" class="w-full px-2.5 py-1.5 text-xs bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg outline-none text-slate-900 dark:text-slate-100 ref-email" oninput="scheduleSync()">
+            <input type="text" placeholder="Phone" value="${escapeHtml(data.phone || '')}" class="w-full px-2.5 py-1.5 text-xs bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg outline-none text-slate-900 dark:text-slate-100 ref-phone" oninput="scheduleSync()">
         </div>
     `);
 }
@@ -981,7 +1038,7 @@ function sync() {
     const address = safeGetValue('inAddress', "City, Country").trim() || "City, Country";
     const about = safeGetValue('inAbout', "Write a brief summary of your core skills and career achievements...").trim() || "Write a brief summary of your core skills and career achievements...";
     const dec = safeGetValue('inDec', "I hereby declare that the details provided are true and correct.").trim() || "I hereby declare that the details provided are true and correct.";
-    const date = safeGetValue('inDate', "29 August 2026").trim() || "29 August 2026";
+    const date = safeGetValue('inDate', todayLong()).trim() || todayLong();
     const formattedDate = formatSingleDate(date, currentDateFormat);
     const accent = safeGetValue('inputAccent', "#2563eb");
 
@@ -1042,7 +1099,7 @@ function sync() {
             socialOutSidebar.innerHTML += `
                 <div class="flex items-center gap-2">
                     <span class="text-white/80 shrink-0 flex items-center">${pInfo.svg}</span>
-                    <span class="break-all font-medium text-[9.5px]">${val}</span>
+                    <span class="break-all font-medium text-[9.5px]">${escapeHtml(val)}</span>
                 </div>
             `;
         }
@@ -1052,7 +1109,7 @@ function sync() {
             socialOutExec.innerHTML += `
                 <span class="inline-flex items-center gap-1.5 text-[10px] text-slate-600 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-md font-medium">
                     <span class="text-slate-700 dark:text-slate-300 shrink-0">${pInfo.svg}</span>
-                    <span>${val}</span>
+                    <span>${escapeHtml(val)}</span>
                 </span>
             `;
         }
@@ -1060,7 +1117,7 @@ function sync() {
         // Minimal ATS Layout
         if (socialOutAts) {
             socialOutAts.innerHTML += `
-                <span class="text-[9.5px] text-slate-700">• ${pInfo.label}: ${val}</span>
+                <span class="text-[9.5px] text-slate-700">• ${pInfo.label}: ${escapeHtml(val)}</span>
             `;
         }
     });
@@ -1085,11 +1142,11 @@ function sync() {
             skillsOut.innerHTML += `
                 <div>
                     <div class="flex justify-between text-[9px] font-bold mb-1 opacity-90">
-                        <span>${sName}</span>
-                        <span>${sPerc}%</span>
+                        <span>${escapeHtml(sName)}</span>
+                        <span>${escapeHtml(sPerc)}%</span>
                     </div>
                     <div class="w-full h-1.5 bg-white/20 rounded-full overflow-hidden">
-                        <div class="h-full rounded-full skill-bar-fill" style="width: ${sPerc}%; background-color: ${accent}"></div>
+                        <div class="h-full rounded-full skill-bar-fill" style="width: ${Math.max(0, Math.min(100, Number(sPerc) || 0))}%; background-color: ${accent}"></div>
                     </div>
                 </div>
             `;
@@ -1099,11 +1156,11 @@ function sync() {
             skillsExec.innerHTML += `
                 <div>
                     <div class="flex justify-between text-[9px] font-bold text-slate-800 mb-0.5">
-                        <span>${sName}</span>
-                        <span>${sPerc}%</span>
+                        <span>${escapeHtml(sName)}</span>
+                        <span>${escapeHtml(sPerc)}%</span>
                     </div>
                     <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
-                        <div class="h-full rounded-full skill-bar-fill" style="width: ${sPerc}%; background-color: ${accent}"></div>
+                        <div class="h-full rounded-full skill-bar-fill" style="width: ${Math.max(0, Math.min(100, Number(sPerc) || 0))}%; background-color: ${accent}"></div>
                     </div>
                 </div>
             `;
@@ -1130,11 +1187,11 @@ function sync() {
             langOut.innerHTML += `
                 <div>
                     <div class="flex justify-between text-[9px] font-bold mb-1 opacity-90">
-                        <span>${lName}</span>
-                        <span>${lPerc}%</span>
+                        <span>${escapeHtml(lName)}</span>
+                        <span>${escapeHtml(lPerc)}%</span>
                     </div>
                     <div class="w-full h-1.5 bg-white/20 rounded-full overflow-hidden">
-                        <div class="h-full rounded-full skill-bar-fill" style="width: ${lPerc}%; background-color: ${accent}"></div>
+                        <div class="h-full rounded-full skill-bar-fill" style="width: ${Math.max(0, Math.min(100, Number(lPerc) || 0))}%; background-color: ${accent}"></div>
                     </div>
                 </div>
             `;
@@ -1143,8 +1200,8 @@ function sync() {
         if (langExec) {
             langExec.innerHTML += `
                 <div class="flex justify-between text-[9px] text-slate-700 font-semibold">
-                    <span>${lName}</span>
-                    <span class="font-bold text-slate-900">${lPerc}%</span>
+                    <span>${escapeHtml(lName)}</span>
+                    <span class="font-bold text-slate-900">${escapeHtml(lPerc)}%</span>
                 </div>
             `;
         }
@@ -1172,10 +1229,10 @@ function sync() {
             workOut.innerHTML += `
                 <div class="text-[10px] leading-tight">
                     <div class="flex justify-between items-baseline">
-                        <span class="font-bold text-slate-900 text-[10.5px]">${role}</span>
-                        <span class="text-[9px] font-semibold text-slate-500 uppercase">${dateRange}</span>
+                        <span class="font-bold text-slate-900 text-[10.5px]">${escapeHtml(role)}</span>
+                        <span class="text-[9px] font-semibold text-slate-500 uppercase">${escapeHtml(dateRange)}</span>
                     </div>
-                    <p class="text-[10px] font-semibold text-blue-600 mb-0.5">${comp}</p>
+                    <p class="text-[10px] font-semibold text-blue-600 mb-0.5">${escapeHtml(comp)}</p>
                     ${formattedDesc}
                 </div>
             `;
@@ -1185,10 +1242,10 @@ function sync() {
             workExec.innerHTML += `
                 <div class="text-[10px]">
                     <div class="flex justify-between items-baseline font-bold text-slate-900">
-                        <span>${role}</span>
-                        <span class="text-[9px] text-slate-500">${dateRange}</span>
+                        <span>${escapeHtml(role)}</span>
+                        <span class="text-[9px] text-slate-500">${escapeHtml(dateRange)}</span>
                     </div>
-                    <p class="text-blue-600 font-semibold mb-0.5">${comp}</p>
+                    <p class="text-blue-600 font-semibold mb-0.5">${escapeHtml(comp)}</p>
                     ${formattedDesc}
                 </div>
             `;
@@ -1198,8 +1255,8 @@ function sync() {
             workAts.innerHTML += `
                 <div class="text-[10px]">
                     <div class="flex justify-between font-bold text-slate-900">
-                        <span>${role} — ${comp}</span>
-                        <span class="text-[9px] text-slate-600">${dateRange}</span>
+                        <span>${escapeHtml(role)} - ${escapeHtml(comp)}</span>
+                        <span class="text-[9px] text-slate-600">${escapeHtml(dateRange)}</span>
                     </div>
                     <div class="mt-0.5">${formattedDesc}</div>
                 </div>
@@ -1231,8 +1288,8 @@ function sync() {
                 projOut.innerHTML += `
                     <div class="text-[10px] leading-tight">
                         <div class="flex justify-between items-baseline">
-                            <span class="font-bold text-slate-900 text-[10.5px]">${name}</span>
-                            ${tech ? `<span class="text-[9px] font-semibold text-blue-600">${tech}</span>` : ''}
+                            <span class="font-bold text-slate-900 text-[10.5px]">${escapeHtml(name)}</span>
+                            ${tech ? `<span class="text-[9px] font-semibold text-blue-600">${escapeHtml(tech)}</span>` : ''}
                         </div>
                         ${formattedDesc}
                     </div>
@@ -1243,8 +1300,8 @@ function sync() {
                 projExec.innerHTML += `
                     <div class="text-[10px]">
                         <div class="flex justify-between font-bold text-slate-900">
-                            <span>${name}</span>
-                            ${tech ? `<span class="text-[9px] text-blue-600 font-medium">${tech}</span>` : ''}
+                            <span>${escapeHtml(name)}</span>
+                            ${tech ? `<span class="text-[9px] text-blue-600 font-medium">${escapeHtml(tech)}</span>` : ''}
                         </div>
                         ${formattedDesc}
                     </div>
@@ -1254,7 +1311,7 @@ function sync() {
             if (projAts) {
                 projAts.innerHTML += `
                     <div class="text-[10px]">
-                        <div class="font-bold text-slate-900">${name} ${tech ? `<span class="font-normal text-slate-600">(${tech})</span>` : ''}</div>
+                        <div class="font-bold text-slate-900">${escapeHtml(name)} ${tech ? `<span class="font-normal text-slate-600">(${escapeHtml(tech)})</span>` : ''}</div>
                         <div class="mt-0.5">${formattedDesc}</div>
                     </div>
                 `;
@@ -1291,12 +1348,12 @@ function sync() {
             eduOut.innerHTML += `
                 <div class="text-[10px] leading-tight">
                     <div class="flex justify-between items-baseline">
-                        <span class="font-bold text-slate-900 text-[10.5px]">${degree}</span>
-                        <span class="text-[9px] font-semibold text-slate-500">${year}</span>
+                        <span class="font-bold text-slate-900 text-[10.5px]">${escapeHtml(degree)}</span>
+                        <span class="text-[9px] font-semibold text-slate-500">${escapeHtml(year)}</span>
                     </div>
                     <div class="flex justify-between text-[9.5px] text-blue-600 font-semibold">
-                        <span>${inst}</span>
-                        ${gpa ? `<span>GPA: ${gpa}</span>` : ''}
+                        <span>${escapeHtml(inst)}</span>
+                        ${gpa ? `<span>GPA: ${escapeHtml(gpa)}</span>` : ''}
                     </div>
                 </div>
             `;
@@ -1306,12 +1363,12 @@ function sync() {
             eduExec.innerHTML += `
                 <div class="text-[10px]">
                     <div class="flex justify-between font-bold text-slate-900">
-                        <span>${degree}</span>
-                        <span class="text-[9px] text-slate-500">${year}</span>
+                        <span>${escapeHtml(degree)}</span>
+                        <span class="text-[9px] text-slate-500">${escapeHtml(year)}</span>
                     </div>
                     <div class="flex justify-between text-blue-600 font-semibold">
-                        <span>${inst}</span>
-                        ${gpa ? `<span class="text-slate-500 text-[9px]">GPA: ${gpa}</span>` : ''}
+                        <span>${escapeHtml(inst)}</span>
+                        ${gpa ? `<span class="text-slate-500 text-[9px]">GPA: ${escapeHtml(gpa)}</span>` : ''}
                     </div>
                 </div>
             `;
@@ -1321,10 +1378,10 @@ function sync() {
             eduAts.innerHTML += `
                 <div class="text-[10px]">
                     <div class="flex justify-between font-bold text-slate-900">
-                        <span>${degree} — ${inst}</span>
-                        <span class="text-[9px] text-slate-600">${year}</span>
+                        <span>${escapeHtml(degree)} - ${escapeHtml(inst)}</span>
+                        <span class="text-[9px] text-slate-600">${escapeHtml(year)}</span>
                     </div>
-                    ${gpa ? `<div class="text-[9.5px] text-slate-600">Result / GPA: ${gpa} ${loc ? `• ${loc}` : ''}</div>` : ''}
+                    ${gpa ? `<div class="text-[9.5px] text-slate-600">Result / GPA: ${escapeHtml(gpa)} ${loc ? `• ${escapeHtml(loc)}` : ''}</div>` : ''}
                 </div>
             `;
         }
@@ -1349,23 +1406,24 @@ function sync() {
 
                 refOutSidebar.innerHTML += `
                     <div>
-                        <div class="font-bold text-white text-[9.5px]">${rName}</div>
-                        ${rTitle ? `<div class="opacity-80 text-[8.5px]">${rTitle}</div>` : ''}
-                        ${rEmail ? `<div class="opacity-70 text-[8px]">${rEmail}</div>` : ''}
-                        ${rPhone ? `<div class="opacity-70 text-[8px]">${rPhone}</div>` : ''}
+                        <div class="font-bold text-white text-[9.5px]">${escapeHtml(rName)}</div>
+                        ${rTitle ? `<div class="opacity-80 text-[8.5px]">${escapeHtml(rTitle)}</div>` : ''}
+                        ${rEmail ? `<div class="opacity-70 text-[8px]">${escapeHtml(rEmail)}</div>` : ''}
+                        ${rPhone ? `<div class="opacity-70 text-[8px]">${escapeHtml(rPhone)}</div>` : ''}
                     </div>
                 `;
             });
         }
     }
 
-    // Refresh Dynamic QR Code & Strength Indicator
-    updateQRCodePreview();
+    // Refresh QR code (debounced) & strength indicator
+    scheduleQRUpdate();
     updateCVStrength();
 }
 
 // Load Complete Sample Profile
-function loadSampleData() {
+function loadSampleData(skipConfirm = false) {
+    if (!skipConfirm && !confirm('Replace your current CV with the sample data?')) return;
     const inName = document.getElementById('inName');
     const inJob = document.getElementById('inJob');
     const inEmail = document.getElementById('inEmail');
@@ -1382,7 +1440,7 @@ function loadSampleData() {
     if (inAddress) inAddress.value = "Dhaka, Bangladesh";
     if (inAbout) inAbout.value = "High-velocity Full-Stack Engineer and System Architect with 6+ years of expertise designing fault-tolerant cloud microservices, reactive frontends, and automated CI/CD pipelines. Passionate about web performance optimization and developer tooling.";
     if (inDec) inDec.value = "I hereby declare that all details provided in this resume are true, complete, and verified to the best of my knowledge.";
-    if (inDate) inDate.value = "29 August 2026";
+    if (inDate) inDate.value = todayLong();
 
     // Social Media Links with Original Brand Platforms
     const socialList = document.getElementById('socialMediaList');
@@ -1434,7 +1492,7 @@ function loadSampleData() {
         addProject({
             name: "FAST CV Studio",
             tech: "TypeScript, Tailwind CSS, HTML5",
-            desc: "Created an instant client-side CV builder with single-page A4 live rendering and high-resolution export in multiple file formats."
+            desc: "Created a free CV builder with single-page A4 live preview and export in multiple file formats. Data stays in the browser."
         });
         addProject({
             name: "CloudTelemetry Hub",
@@ -1449,7 +1507,7 @@ function loadSampleData() {
         skillList.innerHTML = '';
         addSkill({ name: "TypeScript / JavaScript", perc: 96 });
         addSkill({ name: "React & Next.js", perc: 94 });
-        addSkill({ name: "Node.js & Express", perc: 90 });
+        addSkill({ name: "Node.js & APIs", perc: 90 });
         addSkill({ name: "Tailwind CSS & UI Systems", perc: 98 });
         addSkill({ name: "PostgreSQL & Redis", perc: 86 });
         addSkill({ name: "Docker & Cloud Architecture", perc: 82 });
@@ -1482,9 +1540,9 @@ function loadSampleData() {
 
 // Reset Form Confirmation
 function confirmReset() {
-    if (confirm("Are you sure you want to clear all input fields?")) {
+    if (confirm("Clear everything and start with a blank CV? This cannot be undone.")) {
         localStorage.removeItem('fastcv_autosave_v2');
-        const ids = ['inName', 'inJob', 'inEmail', 'inPhone', 'inAddress', 'inAbout'];
+        const ids = ['inName', 'inJob', 'inEmail', 'inPhone', 'inAddress', 'inAbout', 'inDec', 'inDate', 'inQrCustom'];
         ids.forEach(id => {
             const el = document.getElementById(id);
             if (el) el.value = "";
@@ -1566,29 +1624,24 @@ function prepareA4ExportClone() {
 }
 
 // Clean Toast Notification
-function showToast(message, icon = '✓') {
+function showToast(message, iconName = 'check') {
     const existing = document.getElementById('fastcv-toast');
     if (existing) existing.remove();
-
     const toast = document.createElement('div');
     toast.id = 'fastcv-toast';
-    toast.className = 'fixed bottom-6 right-6 z-50 flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-slate-900/95 text-white dark:bg-white dark:text-slate-900 shadow-2xl border border-slate-700/50 dark:border-slate-200 text-xs font-bold transition-all duration-300 transform translate-y-4 opacity-0';
-    toast.innerHTML = `
-        <span class="text-emerald-400 dark:text-emerald-600 font-extrabold text-sm">${icon}</span>
-        <span>${message}</span>
-    `;
+    toast.className = 'fixed bottom-6 left-1/2 -translate-x-1/2 sm:left-auto sm:translate-x-0 sm:right-6 z-50 flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-slate-900/95 text-white dark:bg-white dark:text-slate-900 shadow-2xl border border-slate-700/50 dark:border-slate-200 text-xs font-bold transition-all duration-300 opacity-0 max-w-[calc(100vw-2rem)]';
+    toast.innerHTML = `<span class="text-emerald-400 dark:text-emerald-600 flex">${icon(iconName)}</span><span>${escapeHtml(message)}</span>`;
     document.body.appendChild(toast);
-
-    requestAnimationFrame(() => {
-        toast.classList.remove('translate-y-4', 'opacity-0');
-        toast.classList.add('translate-y-0', 'opacity-100');
-    });
-
+    requestAnimationFrame(() => toast.classList.remove('opacity-0'));
     setTimeout(() => {
-        toast.classList.remove('translate-y-0', 'opacity-100');
-        toast.classList.add('translate-y-4', 'opacity-0');
+        toast.classList.add('opacity-0');
         setTimeout(() => toast.remove(), 300);
     }, 2800);
+}
+
+function printCV() {
+    updateQRCodePreview();
+    window.print();
 }
 
 // PDF Export (High-Resolution Single-Page A4 Guarantee)
@@ -1596,7 +1649,7 @@ async function downloadPDF() {
     const btn = document.getElementById('btnExportDropdown');
     const origHtml = btn ? btn.innerHTML : '';
     if (btn) {
-        btn.innerHTML = `<span class="animate-spin inline-block">⏳</span> Generating PDF...`;
+        btn.innerHTML = `<span class="animate-spin inline-block w-4 h-4 rounded-full border-2 border-white/40 border-t-white"></span> Generating PDF...`;
         btn.disabled = true;
     }
 
@@ -1606,8 +1659,9 @@ async function downloadPDF() {
             await document.fonts.ready;
         }
 
+        updateQRCodePreview();
         clone = prepareA4ExportClone();
-        
+
         // Short frame tick to guarantee layout recalculation
         await new Promise(resolve => setTimeout(resolve, 80));
 
@@ -1637,21 +1691,14 @@ async function downloadPDF() {
             });
             pdf.addImage(imgData, 'JPEG', 0, 0, 210, 297, undefined, 'FAST');
             pdf.save(`${getCleanFilename()}_CV.pdf`);
-        } else if (typeof html2pdf !== 'undefined') {
-            const opt = {
-                margin: 0,
-                filename: `${getCleanFilename()}_CV.pdf`,
-                image: { type: 'jpeg', quality: 0.98 },
-                html2canvas: { scale: 2.5, useCORS: true, logging: false },
-                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
-            };
-            await html2pdf().from(clone).set(opt).save();
+        } else {
+            throw new Error('PDF library not loaded');
         }
 
-        showToast('PDF Resume Downloaded Successfully!', '📄');
+        showToast('PDF downloaded.', 'file');
     } catch (err) {
         console.error("PDF generation note:", err);
-        showToast('Direct download initiated via print dialog', 'ℹ️');
+        showToast('PDF download failed, opening print instead.', 'alert');
         window.print();
     } finally {
         if (clone && clone.parentNode) clone.parentNode.removeChild(clone);
@@ -1663,12 +1710,12 @@ async function downloadPDF() {
     }
 }
 
-// Image Exports (PNG, JPG, JPEG)
+// Image exports (PNG, JPG)
 async function renderA4Image(format, quality, ext) {
     const btn = document.getElementById('btnExportDropdown');
     const origHtml = btn ? btn.innerHTML : '';
     if (btn) {
-        btn.innerHTML = `<span class="animate-spin inline-block">⏳</span> ${ext.toUpperCase()}...`;
+        btn.innerHTML = `<span class="animate-spin inline-block w-4 h-4 rounded-full border-2 border-white/40 border-t-white"></span> ${ext.toUpperCase()}...`;
         btn.disabled = true;
     }
 
@@ -1678,6 +1725,7 @@ async function renderA4Image(format, quality, ext) {
             await document.fonts.ready;
         }
 
+        updateQRCodePreview();
         clone = prepareA4ExportClone();
         await new Promise(resolve => setTimeout(resolve, 80));
 
@@ -1702,10 +1750,10 @@ async function renderA4Image(format, quality, ext) {
         link.click();
         document.body.removeChild(link);
 
-        showToast(`${ext.toUpperCase()} image downloaded!`, '🖼️');
+        showToast(`${ext.toUpperCase()} image downloaded.`, 'image');
     } catch (err) {
         console.error("Image generation error:", err);
-        showToast("Image generation failed. Please try again.", '⚠️');
+        showToast("Image generation failed. Please try again.", 'alert');
     } finally {
         if (clone && clone.parentNode) clone.parentNode.removeChild(clone);
         if (btn) {
@@ -1718,650 +1766,21 @@ async function renderA4Image(format, quality, ext) {
 
 function downloadPNG() { renderA4Image('image/png', 1.0, 'png'); }
 function downloadJPG() { renderA4Image('image/jpeg', 0.95, 'jpg'); }
-function downloadJPEG() { renderA4Image('image/jpeg', 1.0, 'jpeg'); }
 
 // ==========================================
-// AI Resume Analysis & Optimization Engine
+// Action Verbs (static list, no external calls)
 // ==========================================
-function openAiAnalysisModal() {
-    const modal = document.getElementById('modalAiAnalysis');
-    if (modal) modal.classList.remove('hidden');
-    runAiResumeAnalysis();
-}
-
-function closeAiAnalysisModal() {
-    const modal = document.getElementById('modalAiAnalysis');
-    if (modal) modal.classList.add('hidden');
-}
-
-function collectResumePayload() {
-    const socials = [];
-    document.querySelectorAll('#socialMediaList > div').forEach(node => {
-        const platform = node.querySelector('.social-platform')?.value;
-        const value = node.querySelector('.social-value')?.value;
-        if (platform && value) socials.push({ platform, value });
-    });
-
-    const work = [];
-    document.querySelectorAll('#workList > div').forEach(node => {
-        work.push({
-            role: node.querySelector('.work-role')?.value || '',
-            company: node.querySelector('.work-comp')?.value || '',
-            start: node.querySelector('.work-start')?.value || '',
-            end: node.querySelector('.work-end')?.value || '',
-            desc: node.querySelector('.work-desc')?.value || ''
-        });
-    });
-
-    const education = [];
-    document.querySelectorAll('#eduList > div').forEach(node => {
-        education.push({
-            degree: node.querySelector('.edu-deg')?.value || '',
-            inst: node.querySelector('.edu-inst')?.value || '',
-            year: node.querySelector('.edu-year')?.value || '',
-            gpa: node.querySelector('.edu-gpa')?.value || '',
-            loc: node.querySelector('.edu-loc')?.value || ''
-        });
-    });
-
-    const projects = [];
-    document.querySelectorAll('#projectList > div').forEach(node => {
-        projects.push({
-            name: node.querySelector('.proj-name')?.value || '',
-            tech: node.querySelector('.proj-tech')?.value || '',
-            desc: node.querySelector('.proj-desc')?.value || ''
-        });
-    });
-
-    const skills = [];
-    document.querySelectorAll('#skillInputList > div').forEach(node => {
-        const name = node.querySelector('.skill-name')?.value;
-        if (name) skills.push(name);
-    });
-
-    return {
-        name: safeGetValue('inName'),
-        targetRole: safeGetValue('inJob'),
-        email: safeGetValue('inEmail'),
-        phone: safeGetValue('inPhone'),
-        location: safeGetValue('inAddress'),
-        summary: safeGetValue('inAbout'),
-        socials,
-        workExperience: work,
-        education,
-        projects,
-        skills
-    };
-}
-
-async function runAiResumeAnalysis() {
-    const statusEl = document.getElementById('aiAnalysisStatus');
-    const resultsEl = document.getElementById('aiAnalysisResults');
-    const loadingEl = document.getElementById('aiAnalysisLoading');
-    
-    if (statusEl) statusEl.innerText = "Analyzing keywords, verbs, and ATS parameters...";
-    if (resultsEl) resultsEl.classList.add('hidden');
-    if (loadingEl) loadingEl.classList.remove('hidden');
-
-    const resumeData = collectResumePayload();
-
-    try {
-        const res = await fetch('/api/ai/analyze-resume', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ resumeData })
-        });
-
-        const json = await res.json();
-        if (json.success && json.data) {
-            renderAiAnalysisResults(json.data);
-        } else {
-            // Intelligent local fallback if API key or backend is offline
-            const fallback = generateLocalResumeAudit(resumeData);
-            renderAiAnalysisResults(fallback);
-        }
-    } catch (e) {
-        console.warn("AI endpoint note, executing client audit:", e);
-        const fallback = generateLocalResumeAudit(resumeData);
-        renderAiAnalysisResults(fallback);
-    } finally {
-        if (loadingEl) loadingEl.classList.add('hidden');
-        if (resultsEl) resultsEl.classList.remove('hidden');
-    }
-}
-
-function renderAiAnalysisResults(data) {
-    const score = data.atsScore || 85;
-    safeSetText('aiScoreVal', `${score}/100`);
-    
-    const meterBar = document.getElementById('aiScoreMeterBar');
-    if (meterBar) meterBar.style.width = `${score}%`;
-
-    const badge = document.getElementById('aiScoreBadge');
-    if (badge) {
-        badge.innerText = data.scoreGrade || (score >= 90 ? 'Grade A+' : score >= 80 ? 'Grade A' : 'Grade B');
-    }
-
-    safeSetText('aiVerdict', data.verdict || "Strong professional layout with high readability. Follow recommendations below to achieve top 1% recruiter pass-rate.");
-
-    // Strengths
-    const strengthsList = document.getElementById('aiStrengthsList');
-    if (strengthsList) {
-        strengthsList.innerHTML = '';
-        (data.strengths || ["Well-structured chronological layout", "Clear contact and summary sections", "Concise single-page A4 format"]).forEach(s => {
-            strengthsList.innerHTML += `
-                <li class="flex items-start gap-2 text-xs text-slate-700 dark:text-slate-300">
-                    <span class="text-emerald-500 font-bold">✓</span>
-                    <span>${s}</span>
-                </li>
-            `;
-        });
-    }
-
-    // Improvements
-    const improvementsList = document.getElementById('aiImprovementsList');
-    if (improvementsList) {
-        improvementsList.innerHTML = '';
-        (data.improvements || ["Add 2-3 specific percentage or revenue metrics to work bullets", "Ensure all skills are aligned with target role keywords", "Use dynamic action verbs like 'Architected' or 'Spearheaded'"]).forEach(imp => {
-            improvementsList.innerHTML += `
-                <li class="flex items-start gap-2 text-xs text-slate-700 dark:text-slate-300">
-                    <span class="text-amber-500 font-bold">▲</span>
-                    <span>${imp}</span>
-                </li>
-            `;
-        });
-    }
-
-    // Missing Keywords
-    const keywordsList = document.getElementById('aiKeywordsList');
-    if (keywordsList) {
-        keywordsList.innerHTML = '';
-        const kw = data.missingKeywords || ["CI/CD Pipelines", "System Design", "Cloud Infrastructure", "API Architecture", "Performance Optimization"];
-        kw.forEach(k => {
-            keywordsList.innerHTML += `
-                <button type="button" onclick="addKeywordToSkills('${k}')" class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 hover:bg-blue-100 dark:hover:bg-blue-900 border border-blue-200 dark:border-blue-800 transition flex items-center gap-1 group">
-                    <span>${k}</span>
-                    <span class="text-[10px] font-bold text-blue-400 group-hover:text-blue-600">+</span>
-                </button>
-            `;
-        });
-    }
-}
-
-function addKeywordToSkills(skillName) {
-    addSkill({ name: skillName, perc: 88 });
-    showToast(`Added "${skillName}" to Skills`, '✨');
-}
-
-function generateLocalResumeAudit(resumeData) {
-    let score = 75;
-    const strengths = [];
-    const improvements = [];
-    const missingKeywords = ["System Architecture", "Performance Tuning", "Cross-functional Leadership", "Scalability", "Unit Testing"];
-
-    if (resumeData.name && resumeData.targetRole) {
-        score += 5;
-        strengths.push("Clear candidate identity and target job title header");
-    }
-    if (resumeData.summary && resumeData.summary.length > 50) {
-        score += 8;
-        strengths.push("Well-defined professional value proposition summary");
-    } else {
-        improvements.push("Expand professional summary to 2-3 metric-focused sentences");
-    }
-
-    if (resumeData.workExperience && resumeData.workExperience.length >= 2) {
-        score += 8;
-        strengths.push("Strong progressive career history with multiple entries");
-    } else {
-        improvements.push("Add at least 2 detailed professional roles with quantifiable impact");
-    }
-
-    if (resumeData.skills && resumeData.skills.length >= 5) {
-        score += 4;
-        strengths.push("Good technical skill diversity across domains");
-    } else {
-        improvements.push("Include 6-8 core technical and methodology competencies");
-    }
-
-    return {
-        atsScore: Math.min(96, score),
-        scoreGrade: score >= 90 ? 'Grade A+' : score >= 80 ? 'Grade A' : 'Grade B+',
-        verdict: "Resume demonstrates solid foundation and clean typography. Implementing quantitative metrics in work achievements will elevate it to top-tier recruiter ATS standing.",
-        strengths,
-        improvements,
-        missingKeywords
-    };
-}
-
-// ==========================================
-// AI Summary Generator & Polish Engine
-// ==========================================
-let currentAiSummaryMode = 'enhance';
-
-function openAiSummaryModal() {
-    const modal = document.getElementById('modalAiSummary');
-    if (modal) modal.classList.remove('hidden');
-
-    const job = safeGetValue('inJob', 'Professional');
-    const about = safeGetValue('inAbout', '');
-    
-    const roleInput = document.getElementById('aiSummaryRole');
-    const currentInput = document.getElementById('aiSummaryCurrent');
-    if (roleInput) roleInput.value = job;
-    if (currentInput) currentInput.value = about;
-
-    generateAiSummary();
-}
-
-function closeAiSummaryModal() {
-    const modal = document.getElementById('modalAiSummary');
-    if (modal) modal.classList.add('hidden');
-}
-
-function setAiSummaryMode(mode) {
-    currentAiSummaryMode = mode;
-    const btnEnhance = document.getElementById('btnModeEnhance');
-    const btnGenerate = document.getElementById('btnModeGenerate');
-
-    if (mode === 'enhance') {
-        if (btnEnhance) btnEnhance.className = "flex-1 py-1.5 rounded-lg text-xs font-bold bg-blue-600 text-white shadow-sm transition";
-        if (btnGenerate) btnGenerate.className = "flex-1 py-1.5 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 transition";
-    } else {
-        if (btnGenerate) btnGenerate.className = "flex-1 py-1.5 rounded-lg text-xs font-bold bg-blue-600 text-white shadow-sm transition";
-        if (btnEnhance) btnEnhance.className = "flex-1 py-1.5 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 transition";
-    }
-    generateAiSummary();
-}
-
-async function generateAiSummary() {
-    const role = safeGetValue('aiSummaryRole', safeGetValue('inJob', 'Professional'));
-    const currentAbout = safeGetValue('aiSummaryCurrent', safeGetValue('inAbout', ''));
-    
-    const skillList = [];
-    document.querySelectorAll('#skillInputList .skill-name').forEach(s => {
-        if (s.value) skillList.push(s.value);
-    });
-
-    const statusEl = document.getElementById('aiSummaryStatus');
-    const resultsEl = document.getElementById('aiSummaryResults');
-
-    if (statusEl) statusEl.innerHTML = `<span class="animate-spin inline-block mr-1">⏳</span> Generating ATS-optimized summary options...`;
-    if (resultsEl) resultsEl.innerHTML = '';
-
-    try {
-        const res = await fetch('/api/ai/suggest-summary', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                role,
-                currentAbout,
-                skills: skillList,
-                mode: currentAiSummaryMode
-            })
-        });
-
-        const json = await res.json();
-        if (json.success && json.data) {
-            renderSummaryOptions(json.data);
-        } else {
-            const fallback = generateLocalSummaryOptions(currentAiSummaryMode, role, currentAbout);
-            renderSummaryOptions(fallback);
-        }
-    } catch (err) {
-        console.warn("Summary AI endpoint note, using client generator:", err);
-        const fallback = generateLocalSummaryOptions(currentAiSummaryMode, role, currentAbout);
-        renderSummaryOptions(fallback);
-    } finally {
-        if (statusEl) statusEl.innerHTML = `✨ Click any option below to apply it instantly to your CV:`;
-    }
-}
-
-function renderSummaryOptions(data) {
-    const container = document.getElementById('aiSummaryResults');
-    if (!container) return;
-    container.innerHTML = '';
-
-    let options = [];
-    if (Array.isArray(data)) {
-        options = data;
-    } else if (data.enhanced) {
-        options.push(data.enhanced);
-        if (Array.isArray(data.alternatives)) {
-            options.push(...data.alternatives);
-        }
-    }
-
-    if (options.length === 0) {
-        options = [
-            `Results-driven ${safeGetValue('inJob', 'Professional')} with proven expertise leading cross-functional initiatives, optimizing operational workflows, and delivering high-impact solutions in high-velocity environments.`,
-            `Strategic and innovative ${safeGetValue('inJob', 'Professional')} adept in modern methodologies, scalable systems, and continuous delivery with an emphasis on measurable team success.`
-        ];
-    }
-
-    options.forEach((opt, idx) => {
-        const card = document.createElement('div');
-        card.className = "p-3.5 bg-slate-50 dark:bg-slate-800/80 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-blue-500 dark:hover:border-blue-500 transition-all flex flex-col justify-between gap-3 group";
-        card.innerHTML = `
-            <div class="text-xs text-slate-700 dark:text-slate-200 leading-relaxed font-normal">${opt}</div>
-            <div class="flex justify-between items-center pt-2 border-t border-slate-200/60 dark:border-slate-700/60">
-                <span class="text-[10px] font-bold text-slate-400">Option ${idx + 1}</span>
-                <button type="button" onclick="applySummaryText(this)" data-summary="${encodeURIComponent(opt)}" class="px-3 py-1 text-xs font-bold rounded-lg bg-blue-600 hover:bg-blue-700 text-white transition shadow-sm">
-                    Apply to CV
-                </button>
-            </div>
-        `;
-        container.appendChild(card);
-    });
-}
-
-function applySummaryText(btn) {
-    const text = decodeURIComponent(btn.getAttribute('data-summary') || '');
-    const inAbout = document.getElementById('inAbout');
-    if (inAbout && text) {
-        inAbout.value = text;
-        scheduleSync();
-        closeAiSummaryModal();
-        showToast('Professional Summary Updated!', '✨');
-    }
-}
-
-function generateLocalSummaryOptions(mode, role, currentAbout) {
-    const r = role || 'Full-Stack Software Engineer';
-    return {
-        enhanced: `High-impact ${r} with a track record of building resilient, scalable systems and streamlining delivery cycles by 35%+. Recognized for technical rigor, architectural clarity, and driving cross-functional project success.`,
-        alternatives: [
-            `Forward-thinking ${r} experienced in leading mission-critical initiatives and modern cloud architectures. Passionate about engineering excellence, sub-second performance, and agile collaboration.`,
-            `Strategic ${r} specialized in translating business objectives into robust software solutions. Adept in rapid prototyping, automated CI/CD pipelines, and high-availability microservices.`
-        ]
-    };
-}
-
-// ==========================================
-// AI Work Experience Bullet Enhancer Engine
-// ==========================================
-let activeWorkNodeForAi = null;
-let currentEnhancedBulletsList = [];
-
-function openAiBulletModal() {
-    activeWorkNodeForAi = document.querySelector('#workList > div');
-    populateAndOpenBulletModal();
-}
-
-function openAiBulletForEntry(btn) {
-    activeWorkNodeForAi = btn.closest('#workList > div');
-    populateAndOpenBulletModal();
-}
-
-function populateAndOpenBulletModal() {
-    const modal = document.getElementById('modalAiBullet');
-    if (modal) modal.classList.remove('hidden');
-
-    let role = safeGetValue('inJob', 'Professional');
-    let company = 'Company';
-    let draft = '';
-
-    if (activeWorkNodeForAi) {
-        role = activeWorkNodeForAi.querySelector('.work-role')?.value || role;
-        company = activeWorkNodeForAi.querySelector('.work-comp')?.value || company;
-        draft = activeWorkNodeForAi.querySelector('.work-desc')?.value || '';
-    }
-
-    const inRole = document.getElementById('aiBulletRole');
-    const inComp = document.getElementById('aiBulletCompany');
-    const inDraft = document.getElementById('aiBulletDraft');
-
-    if (inRole) inRole.value = role;
-    if (inComp) inComp.value = company;
-    if (inDraft) inDraft.value = draft;
-
-    requestBulletEnhancement();
-}
-
-function closeAiBulletModal() {
-    const modal = document.getElementById('modalAiBullet');
-    if (modal) modal.classList.add('hidden');
-}
-
-async function requestBulletEnhancement() {
-    const role = safeGetValue('aiBulletRole', 'Professional');
-    const company = safeGetValue('aiBulletCompany', 'Organization');
-    const rawText = safeGetValue('aiBulletDraft', '');
-
-    const statusEl = document.getElementById('aiBulletStatus');
-    const resultsEl = document.getElementById('aiBulletResults');
-    const tipEl = document.getElementById('aiBulletTip');
-
-    if (statusEl) statusEl.innerHTML = `<span class="animate-spin inline-block mr-1">⏳</span> Applying Google X-Y-Z formula and action verbs...`;
-    if (resultsEl) resultsEl.innerHTML = '';
-
-    try {
-        const res = await fetch('/api/ai/enhance-bullet', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ role, company, rawText })
-        });
-
-        const json = await res.json();
-        if (json.success && json.data) {
-            renderBulletResults(json.data);
-        } else {
-            const fallback = generateLocalEnhancedBullets(rawText, role, company);
-            renderBulletResults(fallback);
-        }
-    } catch (err) {
-        console.warn("Bullet AI endpoint note, using client enhancer:", err);
-        const fallback = generateLocalEnhancedBullets(rawText, role, company);
-        renderBulletResults(fallback);
-    } finally {
-        if (statusEl) statusEl.innerText = `✨ Select individual bullets or apply all to your experience entry:`;
-    }
-}
-
-function renderBulletResults(data) {
-    const container = document.getElementById('aiBulletResults');
-    const tipEl = document.getElementById('aiBulletTip');
-    if (!container) return;
-    container.innerHTML = '';
-
-    const bullets = data.bullets || [];
-    currentEnhancedBulletsList = bullets;
-
-    if (tipEl && data.tip) {
-        tipEl.innerText = `💡 Pro Tip: ${data.tip}`;
-    }
-
-    bullets.forEach((bullet, idx) => {
-        const card = document.createElement('div');
-        card.className = "p-3 bg-slate-50 dark:bg-slate-800/80 rounded-xl border border-slate-200 dark:border-slate-700 flex items-start justify-between gap-3 group";
-        card.innerHTML = `
-            <div class="flex items-start gap-2 flex-1">
-                <span class="text-blue-600 font-bold select-none">•</span>
-                <span class="text-xs text-slate-700 dark:text-slate-200 leading-relaxed font-normal">${bullet}</span>
-            </div>
-            <button type="button" onclick="applySingleBullet(${idx})" class="shrink-0 px-2.5 py-1 text-[11px] font-bold rounded-lg bg-blue-50 dark:bg-blue-950/60 hover:bg-blue-600 hover:text-white text-blue-600 dark:text-blue-300 border border-blue-200 dark:border-blue-800 transition">
-                Use Bullet
-            </button>
-        `;
-        container.appendChild(card);
-    });
-}
-
-function applySingleBullet(idx) {
-    const bullet = currentEnhancedBulletsList[idx];
-    if (!bullet) return;
-
-    if (!activeWorkNodeForAi) {
-        activeWorkNodeForAi = document.querySelector('#workList > div');
-    }
-
-    if (activeWorkNodeForAi) {
-        const descInput = activeWorkNodeForAi.querySelector('.work-desc');
-        if (descInput) {
-            const current = descInput.value.trim();
-            descInput.value = current ? `${current}\n${bullet}` : bullet;
-            scheduleSync();
-            showToast('Bullet added to experience entry!', '✨');
-        }
-    }
-}
-
-function applyEnhancedBulletsToActiveWork() {
-    if (!currentEnhancedBulletsList || currentEnhancedBulletsList.length === 0) return;
-    const combined = currentEnhancedBulletsList.join('\n');
-
-    if (!activeWorkNodeForAi) {
-        activeWorkNodeForAi = document.querySelector('#workList > div');
-    }
-
-    if (activeWorkNodeForAi) {
-        const descInput = activeWorkNodeForAi.querySelector('.work-desc');
-        if (descInput) {
-            descInput.value = combined;
-            scheduleSync();
-            closeAiBulletModal();
-            showToast('Applied all enhanced bullets to experience!', '✨');
-        }
-    }
-}
-
-function generateLocalEnhancedBullets(rawText, role, company) {
-    return {
-        bullets: [
-            `Spearheaded the design and deployment of core application architecture at ${company}, reducing system latency by 45%.`,
-            `Automated continuous integration and end-to-end testing workflows, accelerating weekly sprint delivery by 30%.`,
-            `Collaborated with cross-functional product teams to deliver high-priority customer features, increasing user engagement by 28%.`
-        ],
-        actionVerbsUsed: ["Spearheaded", "Automated", "Collaborated", "Architected"],
-        tip: "Replace percentage estimates with your team's exact metrics or revenue numbers."
-    };
-}
-
-// ==========================================
-// AI Skills Recommendation Engine
-// ==========================================
-let currentAiRecommendedSkills = [];
-
-function openAiSkillsModal() {
-    const modal = document.getElementById('modalAiSkills');
-    if (modal) modal.classList.remove('hidden');
-
-    const job = safeGetValue('inJob', 'Software Engineer');
-    const roleInput = document.getElementById('aiSkillsRole');
-    if (roleInput) roleInput.value = job;
-
-    fetchAiSkills();
-}
-
-function closeAiSkillsModal() {
-    const modal = document.getElementById('modalAiSkills');
-    if (modal) modal.classList.add('hidden');
-}
-
-async function fetchAiSkills() {
-    const role = safeGetValue('aiSkillsRole', safeGetValue('inJob', 'Software Engineer'));
-    
-    const existing = [];
-    document.querySelectorAll('#skillInputList .skill-name').forEach(s => {
-        if (s.value) existing.push(s.value.trim());
-    });
-
-    const statusEl = document.getElementById('aiSkillsStatus');
-    const resultsEl = document.getElementById('aiSkillsResults');
-
-    if (statusEl) statusEl.innerHTML = `<span class="animate-spin inline-block mr-1">⏳</span> Retrieving top in-demand skills for ${role}...`;
-    if (resultsEl) resultsEl.innerHTML = '';
-
-    try {
-        const res = await fetch('/api/ai/suggest-skills', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ role, existingSkills: existing })
-        });
-
-        const json = await res.json();
-        if (json.success && json.data) {
-            renderAiSkills(json.data);
-        } else {
-            const fallback = generateLocalSkills(role);
-            renderAiSkills(fallback);
-        }
-    } catch (err) {
-        console.warn("Skills AI endpoint note, using client suggestions:", err);
-        const fallback = generateLocalSkills(role);
-        renderAiSkills(fallback);
-    } finally {
-        if (statusEl) statusEl.innerText = `✨ Click any skill pill below to add it to your skill set:`;
-    }
-}
-
-function renderAiSkills(data) {
-    const container = document.getElementById('aiSkillsResults');
-    if (!container) return;
-    container.innerHTML = '';
-
-    const skills = data.recommendedSkills || [];
-    currentAiRecommendedSkills = skills;
-
-    skills.forEach(skill => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.onclick = () => insertSkillFromAi(skill, btn);
-        btn.className = "px-3 py-1.5 text-xs font-semibold rounded-xl bg-slate-50 dark:bg-slate-800/80 hover:bg-blue-600 hover:text-white dark:hover:bg-blue-600 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition-all flex items-center justify-between gap-2 shadow-xs group";
-        btn.innerHTML = `
-            <span>${skill}</span>
-            <span class="text-blue-500 group-hover:text-white font-bold text-sm">+</span>
-        `;
-        container.appendChild(btn);
-    });
-}
-
-function insertSkillFromAi(skillName, btnElement) {
-    addSkill({ name: skillName, perc: 85 });
-    if (btnElement) {
-        btnElement.classList.add('bg-emerald-100', 'border-emerald-500', 'text-emerald-800', 'dark:bg-emerald-950/80', 'dark:text-emerald-300');
-        btnElement.innerHTML = `<span>${skillName}</span><span class="text-emerald-600 font-bold">✓</span>`;
-        btnElement.disabled = true;
-    }
-    showToast(`Added "${skillName}" to Skills`, '✨');
-}
-
-function addAllSuggestedSkills() {
-    if (!currentAiRecommendedSkills || currentAiRecommendedSkills.length === 0) return;
-    currentAiRecommendedSkills.forEach(s => {
-        addSkill({ name: s, perc: 85 });
-    });
-    closeAiSkillsModal();
-    showToast(`Added ${currentAiRecommendedSkills.length} recommended skills!`, '✨');
-}
-
-function generateLocalSkills(role) {
-    const r = (role || '').toLowerCase();
-    if (r.includes('design') || r.includes('ui') || r.includes('ux')) {
-        return {
-            recommendedSkills: ["Figma & Design Systems", "User Research & Testing", "Wireframing & Prototyping", "Design Tokens", "Typography & Color Theory", "Micro-interactions", "Responsive Design", "Accessibility (WCAG)"]
-        };
-    } else if (r.includes('data') || r.includes('ai') || r.includes('machine')) {
-        return {
-            recommendedSkills: ["Python & PyTorch", "SQL & Data Warehousing", "Feature Engineering", "ETL Pipelines", "Model Evaluation & Tuning", "Pandas & NumPy", "Data Visualization", "Cloud ML Deployments"]
-        };
-    }
-    return {
-        recommendedSkills: ["TypeScript / JavaScript", "React & Next.js", "Node.js & Microservices", "REST & GraphQL APIs", "PostgreSQL & Database Design", "Docker & Kubernetes", "CI/CD & DevOps", "Performance Optimization"]
-    };
-}
-
-// ==========================================
-// High-Impact Action Verbs Drawer
-// ==========================================
+let lastVerbsTrigger = null;
 function openActionVerbsDrawer() {
     const drawer = document.getElementById('drawerActionVerbs');
+    lastVerbsTrigger = document.activeElement;
     if (drawer) drawer.classList.remove('hidden');
 }
 
-function closeActionVerbsDrawer() {
+function closeActionVerbsDrawer(returnFocus = false) {
     const drawer = document.getElementById('drawerActionVerbs');
     if (drawer) drawer.classList.add('hidden');
+    if (returnFocus && lastVerbsTrigger) lastVerbsTrigger.focus();
 }
 
 function insertActionVerb(verb) {
@@ -2376,17 +1795,17 @@ function insertActionVerb(verb) {
         const val = activeTextarea.value;
         activeTextarea.value = val.substring(0, start) + `${verb} ` + val.substring(end);
         scheduleSync();
-        showToast(`Inserted "${verb}"`, '✍️');
+        showToast(`Inserted "${verb}"`, 'check');
+        closeActionVerbsDrawer();
     } else {
         // Fallback: copy to clipboard
         navigator.clipboard?.writeText(verb);
-        showToast(`Copied "${verb}" to clipboard!`, '📋');
+        showToast(`Copied "${verb}" to clipboard.`, 'copy');
     }
 }
 
-// LocalStorage Persistence
-function saveToLocalStorage() {
-    try {
+// LocalStorage persistence (data never leaves this browser)
+function collectCVData() {
         const socialData = [];
         document.querySelectorAll('#socialMediaList > div').forEach(node => {
             const platform = node.querySelector('.social-platform')?.value;
@@ -2483,10 +1902,54 @@ function saveToLocalStorage() {
             refs: refData
         };
 
-        localStorage.setItem('fastcv_autosave_v2', JSON.stringify(payload));
+        return payload;
+}
+
+function saveToLocalStorage() {
+    try {
+        localStorage.setItem('fastcv_autosave_v2', JSON.stringify(collectCVData()));
+        const t = document.getElementById('savedTime');
+        if (t) t.textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
     } catch (e) {
-        console.warn("Storage quota or serialization note:", e);
+        console.warn('Could not save in this browser:', e);
     }
+}
+
+function exportBackupJSON() {
+    const blob = new Blob([JSON.stringify(collectCVData(), null, 2)], { type: 'application/json' });
+    const link = document.createElement('a');
+    link.download = `${getCleanFilename()}_CV_backup.json`;
+    link.href = URL.createObjectURL(blob);
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+    showToast('Backup file downloaded.', 'save');
+}
+
+function importBackupJSON(event) {
+    const file = event.target.files[0];
+    event.target.value = '';
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+        let data;
+        try { data = JSON.parse(reader.result); } catch (e) { data = null; }
+        const valid = data && typeof data === 'object' && !Array.isArray(data) &&
+            ['name', 'job', 'email', 'work', 'edu', 'skills'].some(k => k in data);
+        if (!valid) {
+            showToast('That file is not a FAST CV backup.', 'alert');
+            return;
+        }
+        if (!confirm('Replace your current CV with the backup file?')) return;
+        localStorage.setItem('fastcv_autosave_v2', JSON.stringify(data));
+        loadSavedData();
+        sync();
+        updateStyling();
+        saveToLocalStorage();
+        showToast('Backup loaded.', 'check');
+    };
+    reader.readAsText(file);
 }
 
 function loadSavedData() {
@@ -2494,14 +1957,6 @@ function loadSavedData() {
     if (!raw) return;
     try {
         const d = JSON.parse(raw);
-        if (d.name) safeSetText('inName', d.name);
-        if (d.job) safeSetText('inJob', d.job);
-        if (d.email) safeSetText('inEmail', d.email);
-        if (d.phone) safeSetText('inPhone', d.phone);
-        if (d.address) safeSetText('inAddress', d.address);
-        if (d.about) safeSetText('inAbout', d.about);
-        if (d.dec) safeSetText('inDec', d.dec);
-        if (d.date) safeSetText('inDate', d.date);
 
         const inName = document.getElementById('inName');
         if (inName && d.name) inName.value = d.name;
@@ -2578,43 +2033,43 @@ function loadSavedData() {
             if (outP) outP.src = photoDataUrl;
         }
 
-        if (d.socials && Array.isArray(d.socials) && d.socials.length > 0) {
+        if (Array.isArray(d.socials)) {
             const sList = document.getElementById('socialMediaList');
             if (sList) sList.innerHTML = '';
             d.socials.forEach(s => addSocialLink(s));
         }
 
-        if (d.work && Array.isArray(d.work) && d.work.length > 0) {
+        if (Array.isArray(d.work)) {
             const wList = document.getElementById('workList');
             if (wList) wList.innerHTML = '';
             d.work.forEach(w => addWork(w));
         }
 
-        if (d.edu && Array.isArray(d.edu) && d.edu.length > 0) {
+        if (Array.isArray(d.edu)) {
             const eList = document.getElementById('eduList');
             if (eList) eList.innerHTML = '';
             d.edu.forEach(e => addEdu(e));
         }
 
-        if (d.proj && Array.isArray(d.proj) && d.proj.length > 0) {
+        if (Array.isArray(d.proj)) {
             const pList = document.getElementById('projectList');
             if (pList) pList.innerHTML = '';
             d.proj.forEach(p => addProject(p));
         }
 
-        if (d.skills && Array.isArray(d.skills) && d.skills.length > 0) {
+        if (Array.isArray(d.skills)) {
             const skList = document.getElementById('skillInputList');
             if (skList) skList.innerHTML = '';
             d.skills.forEach(s => addSkill(s));
         }
 
-        if (d.langs && Array.isArray(d.langs) && d.langs.length > 0) {
+        if (Array.isArray(d.langs)) {
             const lList = document.getElementById('langInputList');
             if (lList) lList.innerHTML = '';
             d.langs.forEach(l => addLang(l));
         }
 
-        if (d.refs && Array.isArray(d.refs) && d.refs.length > 0) {
+        if (Array.isArray(d.refs)) {
             const rList = document.getElementById('refInputList');
             if (rList) rList.innerHTML = '';
             d.refs.forEach(r => addRef(r));
@@ -2658,7 +2113,6 @@ window.setPhotoShape = setPhotoShape;
 window.addSocialLink = addSocialLink;
 window.updateSocialIconPreview = updateSocialIconPreview;
 window.addWork = addWork;
-window.openAiBulletForEntry = openAiBulletForEntry;
 window.addEdu = addEdu;
 window.addProject = addProject;
 window.addSkill = addSkill;
@@ -2671,30 +2125,14 @@ window.confirmReset = confirmReset;
 window.downloadPDF = downloadPDF;
 window.downloadPNG = downloadPNG;
 window.downloadJPG = downloadJPG;
-window.downloadJPEG = downloadJPEG;
 window.showToast = showToast;
-window.openAiAnalysisModal = openAiAnalysisModal;
-window.closeAiAnalysisModal = closeAiAnalysisModal;
-window.runAiResumeAnalysis = runAiResumeAnalysis;
-window.addKeywordToSkills = addKeywordToSkills;
-window.openAiSummaryModal = openAiSummaryModal;
-window.closeAiSummaryModal = closeAiSummaryModal;
-window.setAiSummaryMode = setAiSummaryMode;
-window.generateAiSummary = generateAiSummary;
-window.applySummaryText = applySummaryText;
-window.openAiBulletModal = openAiBulletModal;
-window.closeAiBulletModal = closeAiBulletModal;
-window.requestBulletEnhancement = requestBulletEnhancement;
-window.applySingleBullet = applySingleBullet;
-window.applyEnhancedBulletsToActiveWork = applyEnhancedBulletsToActiveWork;
-window.openAiSkillsModal = openAiSkillsModal;
-window.closeAiSkillsModal = closeAiSkillsModal;
-window.fetchAiSkills = fetchAiSkills;
-window.insertSkillFromAi = insertSkillFromAi;
-window.addAllSuggestedSkills = addAllSuggestedSkills;
 window.openActionVerbsDrawer = openActionVerbsDrawer;
 window.closeActionVerbsDrawer = closeActionVerbsDrawer;
 window.insertActionVerb = insertActionVerb;
+window.closeCustomColorBar = closeCustomColorBar;
+window.printCV = printCV;
+window.exportBackupJSON = exportBackupJSON;
+window.importBackupJSON = importBackupJSON;
 window.saveToLocalStorage = saveToLocalStorage;
 window.loadSavedData = loadSavedData;
 

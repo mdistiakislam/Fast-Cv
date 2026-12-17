@@ -4,17 +4,25 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>FAST CV - Professional CV Builder</title>
-    <meta name="description" content="FAST CV - Fast, modern, and ATS-friendly professional CV builder. Design single-page A4 resumes in minutes with live real-time preview, multiple executive templates, rich typography, and export to PDF, PNG, JPG, or JPEG.">
-    <meta name="keywords" content="cv builder, resume maker, ats resume, online cv generator, professional resume, a4 cv, pdf resume download">
-    <meta name="author" content="FAST CV">
+    <meta name="description" content="FAST CV is a free single-page A4 CV builder with live preview. Pick a layout, theme and font, then download or print your CV. No sign-up, your data stays in your browser.">
+    <meta name="keywords" content="cv builder, resume maker, online cv maker, a4 cv, cv maker bangladesh, professional resume, pdf cv download">
+    <meta name="author" content="Md. Istiak Islam">
     <meta name="robots" content="index, follow">
+    <meta name="theme-color" content="#2563eb">
+    <link rel="canonical" href="https://fastcv.pro.bd/">
+    <script>if(location.protocol==='http:'&&location.hostname==='fastcv.pro.bd'){location.replace('https://fastcv.pro.bd'+location.pathname+location.search+location.hash);}</script>
     <meta property="og:title" content="FAST CV - Professional CV Builder">
-    <meta property="og:description" content="Fast, modern, and ATS-friendly single-page CV & resume builder with live preview and multi-format download.">
+    <meta property="og:description" content="Free single-page A4 CV builder with live preview. No sign-up, your data stays in your browser.">
     <meta property="og:type" content="website">
-    <meta property="og:image" content="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%232563eb'/><path d='M52 18L26 54h22l-4 28 28-36H50l4-28z' fill='%23ffffff'/></svg>">
+    <meta property="og:url" content="https://fastcv.pro.bd/">
+    <meta property="og:image" content="https://fastcv.pro.bd/og-image.svg">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="FAST CV - Professional CV Builder">
     <meta name="twitter:description" content="Build your professional CV in a minute with live preview and instant export.">
+    <meta name="twitter:image" content="https://fastcv.pro.bd/og-image.svg">
+    <script type="application/ld+json">
+    {"@context":"https://schema.org","@type":"WebApplication","name":"FAST CV","url":"https://fastcv.pro.bd/","applicationCategory":"BusinessApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Person","name":"Md. Istiak Islam"},"description":"Free single-page A4 CV builder with live preview. No sign-up, your data stays in your browser."}
+    </script>
     
     <!-- Favicon -->
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%232563eb'/><path d='M52 18L26 54h22l-4 28 28-36H50l4-28z' fill='%23ffffff'/></svg>">
@@ -27,7 +35,7 @@
             theme: {
                 extend: {
                     fontFamily: {
-                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        sans: ['"Plus Jakarta Sans"', '"Hind Siliguri"', '"Noto Sans Bengali"', 'sans-serif'],
                         inter: ['"Inter"', 'sans-serif'],
                         outfit: ['"Outfit"', 'sans-serif'],
                         mono: ['"JetBrains Mono"', '"Space Grotesk"', 'monospace'],
@@ -53,21 +61,30 @@
         }
     </script>
     
-    <!-- Export Libraries -->
+    <!-- Export libraries: jsPDF + html2canvas for PDF/images, qrcodejs for the QR code -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     
     <!-- Google Fonts (Expanded Typography Library) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Lato:wght@300;400;700;900&family=Merriweather:ital,wght@0,300;0,400;0,700;1,400&family=Montserrat:wght@300;400;500;600;700;800&family=Outfit:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,800;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&family=Poppins:wght@300;400;500;600;700;800&family=Raleway:wght@300;400;500;600;700;800&family=Roboto:wght@300;400;500;700;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Lato:wght@300;400;700;900&family=Merriweather:ital,wght@0,300;0,400;0,700;1,400&family=Montserrat:wght@300;400;500;600;700;800&family=Outfit:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,800;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&family=Poppins:wght@300;400;500;600;700;800&family=Raleway:wght@300;400;500;600;700;800&family=Roboto:wght@300;400;500;700;900&family=Space+Grotesk:wght@400;500;600;700&family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet">
     
     <style>
         /* Base typography & animations */
         * { box-sizing: border-box; }
-        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        body { font-family: 'Plus Jakarta Sans', 'Hind Siliguri', 'Noto Sans Bengali', sans-serif; }
+        html, body { overflow-x: clip; }
+        .icon { display: inline-block; vertical-align: -0.125em; flex-shrink: 0; width: 1rem; height: 1rem; }
+        .icon.w-3\.5 { width: 0.875rem; height: 0.875rem; }
+        .icon.w-5 { width: 1.25rem; height: 1.25rem; }
+        ::placeholder { color: #64748b; opacity: 1; }
+        .dark ::placeholder { color: #94a3b8; }
+        @media (max-width: 767px) {
+            input, textarea, select { font-size: 16px !important; min-width: 0; }
+            main select { max-width: calc(100vw - 150px); }
+        }
         
         /* Custom scrollbar */
         ::-webkit-scrollbar { width: 6px; height: 6px; }
@@ -122,16 +139,16 @@
 
         /* Color inputs */
         .color-dot {
-            width: 28px;
-            height: 28px;
-            border-radius: 8px;
-            border: 2px solid rgba(255,255,255,0.8);
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            border: 2px solid #94a3b8;
             cursor: pointer;
             padding: 0;
             outline: none;
         }
         .color-dot::-webkit-color-swatch-wrapper { padding: 0; }
-        .color-dot::-webkit-color-swatch { border: none; border-radius: 6px; }
+        .color-dot::-webkit-color-swatch { border: 1px solid #cbd5e1; border-radius: 8px; }
 
         /* Dropdown transition */
         .dropdown-menu {
@@ -142,7 +159,11 @@
         @media print {
             body { background: white !important; padding: 0 !important; margin: 0 !important; }
             .no-print { display: none !important; }
-            .cv-preview-viewport { padding: 0 !important; margin: 0 !important; background: transparent !important; }
+            .cv-preview-viewport { padding: 0 !important; margin: 0 !important; background: transparent !important; overflow: visible !important; max-height: none !important; min-height: 0 !important; }
+            main { padding: 0 !important; margin: 0 !important; max-width: none !important; }
+            #previewPane { position: static !important; }
+            #previewPane > div { border: none !important; box-shadow: none !important; padding: 0 !important; border-radius: 0 !important; }
+            #scaleWrapper { transform: none !important; width: auto !important; height: auto !important; }
             .cv-a4-sheet {
                 box-shadow: none !important;
                 border: none !important;
@@ -159,31 +180,58 @@
     </style>
 </head>
 <body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+        <defs>
+            <symbol id="i-bolt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8z"/></symbol>
+            <symbol id="i-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
+            <symbol id="i-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 13h6M9 17h6"/></symbol>
+            <symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2m3 0-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6"/></symbol>
+            <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+            <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol>
+            <symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></symbol>
+            <symbol id="i-upload" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3m0 0 4 4m-4-4L8 7M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></symbol>
+            <symbol id="i-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></symbol>
+            <symbol id="i-image" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.5-4.5L6 21"/></symbol>
+            <symbol id="i-printer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></symbol>
+            <symbol id="i-pencil" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/></symbol>
+            <symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></symbol>
+            <symbol id="i-palette" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="8.5" cy="10" r="1" fill="currentColor"/><circle cx="12" cy="7.5" r="1" fill="currentColor"/><circle cx="15.5" cy="10" r="1" fill="currentColor"/><path d="M12 22a2.5 2.5 0 0 1 0-5h2a4 4 0 0 0 4-4"/></symbol>
+            <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+            <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></symbol>
+            <symbol id="i-circle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/></symbol>
+            <symbol id="i-bulb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.4 1 2.3h6c0-.9.4-1.8 1-2.3A7 7 0 0 0 12 2z"/></symbol>
+            <symbol id="i-gauge" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 14 4-4"/><path d="M3.3 19a10 10 0 1 1 17.4 0z"/></symbol>
+            <symbol id="i-type" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7V4h16v3M9 20h6M12 4v16"/></symbol>
+            <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+            <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/></symbol>
+            <symbol id="i-qr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM21 14v.01M14 21v.01M18 18h3v3h-3z"/></symbol>
+            <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></symbol>
+            <symbol id="i-save" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></symbol>
+        </defs>
+    </svg>
 
     <!-- TOP HEADER: Re-formed, Modern, Beautiful & Fully Responsive -->
     <header class="no-print sticky top-0 z-50 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800/80 transition-all shadow-xs">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2 sm:gap-4">
+        <div class="max-w-[1600px] mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-1.5 sm:gap-3">
             
             <!-- Brand Logo & Identity -->
-            <div class="flex items-center gap-3 shrink-0">
-                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 via-indigo-600 to-blue-500 flex items-center justify-center text-white shadow-md shadow-blue-500/25 font-black text-xl tracking-tight transition-transform hover:scale-105">
-                    ⚡
-                </div>
+            <div class="flex items-center gap-2 shrink-0 min-w-0">
+                <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-tr from-blue-600 via-indigo-600 to-blue-500 flex items-center justify-center text-white shadow-md shadow-blue-500/25 shrink-0"><svg class="icon w-5 h-5" aria-hidden="true"><use href="#i-bolt"></use></svg></div>
                 <div class="flex flex-col">
                     <div class="flex items-center gap-2">
-                        <span class="font-black text-lg tracking-tight text-slate-900 dark:text-white">FAST <span class="text-blue-600 dark:text-blue-400">CV</span></span>
-                        <span class="px-2 py-0.5 text-[10px] font-extrabold rounded-full bg-blue-50 dark:bg-blue-900/40 text-blue-600 dark:text-blue-300 border border-blue-200 dark:border-blue-800 tracking-wide uppercase">PRO v2.5</span>
+                        <span class="font-black text-base sm:text-lg tracking-tight text-slate-900 dark:text-white whitespace-nowrap">FAST <span class="text-blue-600 dark:text-blue-400">CV</span></span>
+                        <span class="hidden md:inline px-2 py-0.5 text-[10px] font-extrabold rounded-full bg-blue-50 dark:bg-blue-900/40 text-blue-600 dark:text-blue-300 border border-blue-200 dark:border-blue-800 tracking-wide uppercase">PRO v2.5</span>
                     </div>
-                    <p class="text-[11px] font-medium text-slate-500 dark:text-slate-400 hidden sm:block leading-tight">Instant Single-Page A4 Resume Builder</p>
+                    <p class="text-[11px] font-medium text-slate-600 dark:text-slate-400 hidden lg:block leading-tight">Single-page A4 CV builder</p>
                 </div>
             </div>
 
             <!-- Auto-save & CV Strength Indicators (Middle Area) -->
-            <div class="hidden md:flex items-center gap-2.5">
+            <div class="flex items-center gap-2.5 min-w-0">
                 <!-- CV Completeness Header Pill -->
-                <div onclick="toggleProgressDrawer()" id="headerProgressPill" class="flex items-center gap-2 px-3 py-1 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-bold border border-slate-200 dark:border-slate-700/60 cursor-pointer hover:bg-slate-200 dark:hover:bg-slate-700 transition shadow-2xs" title="Click to view CV Strength Breakdown">
+                <div onclick="toggleProgressDrawer()" id="headerProgressPill" class="hidden xl:flex items-center gap-2 px-3 py-1 min-h-[40px] rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-bold border border-slate-200 dark:border-slate-700/60 cursor-pointer hover:bg-slate-200 dark:hover:bg-slate-700 transition shadow-2xs" title="Click to view CV Strength Breakdown">
                     <div class="w-3.5 h-3.5 rounded-full border-2 border-blue-500 border-t-transparent animate-spin hidden" id="headerProgressSpinner"></div>
-                    <span id="headerProgressIcon">📊</span>
+                    <span id="headerProgressIcon" class="text-blue-600 dark:text-blue-400"><svg class="icon w-4 h-4" aria-hidden="true"><use href="#i-chart"></use></svg></span>
                     <span>Strength:</span>
                     <span id="headerProgressVal" class="text-blue-600 dark:text-blue-400 font-black">85%</span>
                     <div class="w-12 h-2 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden hidden sm:block">
@@ -192,113 +240,73 @@
                 </div>
 
                 <!-- Auto-save Pill -->
-                <div class="hidden xl:flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-slate-100/80 dark:bg-slate-800/80 text-slate-500 dark:text-slate-400 text-[11px] font-medium border border-slate-200/60 dark:border-slate-700/40">
-                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                    <span>Saved</span>
-                </div>
+                <div id="savedIndicator" class="flex shrink-0 items-center gap-1.5 px-2 py-1 min-h-[40px] rounded-xl bg-slate-100/80 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 text-[11px] font-semibold border border-slate-200/60 dark:border-slate-700/40 whitespace-nowrap" title="Your CV is saved in this browser"><span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span><span class="hidden sm:inline">Saved in this browser</span><span id="savedTime" class="tabular-nums"></span></div>
             </div>
 
             <!-- Action Toolbar: Rearranged Buttons & Icons -->
             <div class="flex items-center gap-2 sm:gap-3">
-                
-                <!-- AI Resume Analysis & ATS Review Button (NEW) -->
-                <button onclick="openAiAnalysisModal()" id="btnAiAnalysisHeader" class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold text-white bg-gradient-to-r from-purple-600 via-indigo-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 shadow-md shadow-purple-500/20 transition-all flex items-center gap-1.5 active:scale-95 cursor-pointer" title="Run AI Resume Review & ATS Audit">
-                    <span class="animate-pulse">✨</span>
-                    <span class="hidden sm:inline">AI Analysis</span>
-                </button>
 
-                <!-- Fill Sample Data Button (Replaced ✨ with clean Document Profile icon) -->
-                <button onclick="loadSampleData()" id="btnSample" class="px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-blue-50 dark:hover:bg-blue-950/40 hover:text-blue-600 dark:hover:text-blue-400 border border-slate-200 dark:border-slate-700 transition-all flex items-center gap-1.5 active:scale-95" title="Fill form with sample template data">
+                <!-- Fill Sample Data Button -->
+                <button onclick="loadSampleData()" id="btnSample" class="px-2.5 lg:px-3.5 min-h-[40px] min-w-[40px] justify-center rounded-xl text-xs font-bold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-blue-50 dark:hover:bg-blue-950/40 hover:text-blue-600 dark:hover:text-blue-400 border border-slate-200 dark:border-slate-700 transition-all flex items-center gap-1.5 active:scale-95" title="Fill form with sample data" aria-label="Fill form with sample data">
                     <svg class="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
                     </svg>
-                    <span class="hidden md:inline">Sample Data</span>
+                    <span class="hidden lg:inline">Sample Data</span>
                 </button>
 
                 <!-- Clear Form Button -->
-                <button onclick="confirmReset()" id="btnReset" class="px-3.5 py-1.5 rounded-xl text-xs font-bold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/40 hover:bg-rose-100 dark:hover:bg-rose-900/50 border border-rose-200 dark:border-rose-800/60 transition-all flex items-center gap-1.5 active:scale-95" title="Clear all input fields">
+                <button onclick="confirmReset()" id="btnReset" class="px-2.5 lg:px-3.5 min-h-[40px] min-w-[40px] justify-center rounded-xl text-xs font-bold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/40 hover:bg-rose-100 dark:hover:bg-rose-900/50 border border-rose-200 dark:border-rose-800/60 transition-all flex items-center gap-1.5 active:scale-95" title="Clear all input fields" aria-label="Clear all input fields">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
                     </svg>
-                    <span class="hidden md:inline">Clear</span>
+                    <span class="hidden lg:inline">Clear</span>
                 </button>
 
-                <!-- Modern Light/Dark Toggle Switch with Smooth Sliding Indicator -->
-                <button onclick="toggleDarkMode()" id="btnThemeToggle" class="relative inline-flex h-8 w-14 items-center rounded-full bg-slate-200 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 p-1 transition-colors focus:outline-none" title="Toggle Theme" aria-label="Toggle Light/Dark Theme">
-                    <span class="sr-only">Toggle theme</span>
-                    <!-- Background icon indicators -->
-                    <span id="themeSunIcon" class="absolute left-1.5 text-[11px] transition-opacity duration-200 opacity-100">☀️</span>
-                    <span id="themeMoonIcon" class="absolute right-1.5 text-[11px] transition-opacity duration-200 opacity-30">🌙</span>
-                    <!-- Sliding Thumb -->
-                    <span id="themeToggleThumb" class="inline-block h-6 w-6 transform rounded-full bg-white dark:bg-blue-600 shadow-md transition duration-200 ease-in-out translate-x-0"></span>
+                <button onclick="toggleDarkMode()" id="btnThemeToggle" class="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition" title="Toggle light or dark theme" aria-label="Toggle light or dark theme">
+                    <span id="themeSunIcon"><svg class="icon w-5 h-5" aria-hidden="true"><use href="#i-sun"></use></svg></span>
+                    <span id="themeMoonIcon" class="hidden"><svg class="icon w-5 h-5" aria-hidden="true"><use href="#i-moon"></use></svg></span>
                 </button>
-
-                <div class="h-6 w-px bg-slate-200 dark:bg-slate-800 hidden sm:block"></div>
 
                 <!-- DOWNLOAD & EXPORT DROPDOWN MENU (PDF, PNG, JPG, JPEG) -->
                 <div class="relative inline-block text-left" id="exportDropdownContainer">
-                    <button onclick="toggleExportMenu()" id="btnExportDropdown" class="px-4 py-2 rounded-xl text-xs font-extrabold text-white bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 shadow-md shadow-blue-500/25 transition flex items-center gap-2">
-                        <span>⬇️</span>
-                        <span>Download</span>
-                        <svg class="w-3.5 h-3.5 ml-0.5 text-white/90" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"></path>
-                        </svg>
+                    <button onclick="toggleExportMenu()" id="btnExportDropdown" class="px-3 sm:px-4 min-h-[40px] min-w-[40px] justify-center rounded-xl text-xs font-extrabold text-white bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 shadow-md shadow-blue-500/25 transition flex items-center gap-2" aria-label="Download CV" aria-haspopup="true">
+                        <svg class="icon w-4 h-4" aria-hidden="true"><use href="#i-download"></use></svg>
+                        <span class="hidden sm:inline">Download</span>
+                        <span class="hidden sm:inline-flex"><svg class="icon w-3.5 h-3.5" aria-hidden="true"><use href="#i-chevron"></use></svg></span>
                     </button>
 
                     <!-- Dropdown Content -->
-                    <div id="exportMenu" class="dropdown-menu hidden absolute right-0 mt-2 w-56 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl py-2 z-50 divide-y divide-slate-100 dark:divide-slate-800">
-                        <div class="px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
-                            Select File Format
-                        </div>
-                        
+                    <div id="exportMenu" class="dropdown-menu hidden absolute right-0 mt-2 w-72 max-w-[calc(100vw-1.5rem)] rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl py-2 z-50">
+                        <div class="px-3.5 py-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Download your CV</div>
                         <div class="py-1">
-                            <!-- PDF Option -->
-                            <button onclick="downloadPDF(); closeExportMenu();" class="w-full text-left px-3.5 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-blue-50 dark:hover:bg-blue-950/40 hover:text-blue-600 dark:hover:text-blue-400 flex items-center justify-between group transition">
-                                <div class="flex items-center gap-2.5">
-                                    <span class="p-1 rounded-md bg-red-100 dark:bg-red-950/60 text-red-600 text-xs">📄</span>
-                                    <div>
-                                        <div class="font-bold">PDF Document</div>
-                                        <div class="text-[10px] text-slate-400 group-hover:text-blue-500">Vector A4 (.pdf) - Recommended</div>
-                                    </div>
-                                </div>
-                                <span class="text-[10px] font-extrabold text-blue-600 bg-blue-100 dark:bg-blue-900/60 px-1.5 py-0.5 rounded">A4</span>
+                            <button onclick="printCV(); closeExportMenu();" class="w-full text-left px-3.5 py-2.5 min-h-[44px] text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-blue-50 dark:hover:bg-blue-950/40 flex items-center gap-2.5 transition">
+                                <span class="p-1.5 rounded-md bg-blue-100 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400"><svg class="icon w-4 h-4" aria-hidden="true"><use href="#i-printer"></use></svg></span>
+                                <span><span class="font-bold block">Print / Save as PDF</span><span class="text-[10px] text-slate-500 dark:text-slate-400">Selectable text, best for job portals (ATS)</span></span>
                             </button>
-
-                            <!-- PNG Option -->
-                            <button onclick="downloadPNG(); closeExportMenu();" class="w-full text-left px-3.5 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 hover:text-emerald-600 dark:hover:text-emerald-400 flex items-center justify-between group transition">
-                                <div class="flex items-center gap-2.5">
-                                    <span class="p-1 rounded-md bg-emerald-100 dark:bg-emerald-950/60 text-emerald-600 text-xs">🖼️</span>
-                                    <div>
-                                        <div class="font-bold">PNG Image</div>
-                                        <div class="text-[10px] text-slate-400 group-hover:text-emerald-500">Lossless High-Res (.png)</div>
-                                    </div>
-                                </div>
-                                <span class="text-[10px] font-extrabold text-emerald-600 bg-emerald-100 dark:bg-emerald-900/60 px-1.5 py-0.5 rounded">HQ</span>
+                            <button onclick="downloadPDF(); closeExportMenu();" class="w-full text-left px-3.5 py-2.5 min-h-[44px] text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-blue-50 dark:hover:bg-blue-950/40 flex items-center gap-2.5 transition">
+                                <span class="p-1.5 rounded-md bg-red-100 dark:bg-red-950/60 text-red-600 dark:text-red-400"><svg class="icon w-4 h-4" aria-hidden="true"><use href="#i-file"></use></svg></span>
+                                <span><span class="font-bold block">PDF (image)</span><span class="text-[10px] text-slate-500 dark:text-slate-400">Picture of the page, text is not selectable</span></span>
                             </button>
-
-                            <!-- JPG Option -->
-                            <button onclick="downloadJPG(); closeExportMenu();" class="w-full text-left px-3.5 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-amber-50 dark:hover:bg-amber-950/40 hover:text-amber-600 dark:hover:text-amber-400 flex items-center justify-between group transition">
-                                <div class="flex items-center gap-2.5">
-                                    <span class="p-1 rounded-md bg-amber-100 dark:bg-amber-950/60 text-amber-600 text-xs">🌅</span>
-                                    <div>
-                                        <div class="font-bold">JPG Image</div>
-                                        <div class="text-[10px] text-slate-400 group-hover:text-amber-500">Standard Compressed (.jpg)</div>
-                                    </div>
-                                </div>
-                                <span class="text-[10px] font-bold text-amber-600 bg-amber-100 dark:bg-amber-900/60 px-1.5 py-0.5 rounded">JPG</span>
+                            <button onclick="downloadPNG(); closeExportMenu();" class="w-full text-left px-3.5 py-2.5 min-h-[44px] text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-blue-50 dark:hover:bg-blue-950/40 flex items-center gap-2.5 transition">
+                                <span class="p-1.5 rounded-md bg-emerald-100 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400"><svg class="icon w-4 h-4" aria-hidden="true"><use href="#i-image"></use></svg></span>
+                                <span><span class="font-bold block">PNG Image</span><span class="text-[10px] text-slate-500 dark:text-slate-400">Sharp image for sharing</span></span>
                             </button>
-
-                            <!-- JPEG Option -->
-                            <button onclick="downloadJPEG(); closeExportMenu();" class="w-full text-left px-3.5 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 hover:text-indigo-600 dark:hover:text-indigo-400 flex items-center justify-between group transition">
-                                <div class="flex items-center gap-2.5">
-                                    <span class="p-1 rounded-md bg-indigo-100 dark:bg-indigo-950/60 text-indigo-600 text-xs">📸</span>
-                                    <div>
-                                        <div class="font-bold">JPEG Image</div>
-                                        <div class="text-[10px] text-slate-400 group-hover:text-indigo-500">Full Quality Photo (.jpeg)</div>
-                                    </div>
-                                </div>
-                                <span class="text-[10px] font-bold text-indigo-600 bg-indigo-100 dark:bg-indigo-900/60 px-1.5 py-0.5 rounded">JPEG</span>
+                            <button onclick="downloadJPG(); closeExportMenu();" class="w-full text-left px-3.5 py-2.5 min-h-[44px] text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-blue-50 dark:hover:bg-blue-950/40 flex items-center gap-2.5 transition">
+                                <span class="p-1.5 rounded-md bg-amber-100 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400"><svg class="icon w-4 h-4" aria-hidden="true"><use href="#i-image"></use></svg></span>
+                                <span><span class="font-bold block">JPG Image</span><span class="text-[10px] text-slate-500 dark:text-slate-400">Smaller image file</span></span>
                             </button>
+                        </div>
+                        <div class="border-t border-slate-100 dark:border-slate-800 py-1">
+                            <div class="px-3.5 py-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Backup (saved in this browser)</div>
+                            <button onclick="exportBackupJSON(); closeExportMenu();" class="w-full text-left px-3.5 py-2.5 min-h-[44px] text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-blue-50 dark:hover:bg-blue-950/40 flex items-center gap-2.5 transition">
+                                <span class="p-1.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300"><svg class="icon w-4 h-4" aria-hidden="true"><use href="#i-save"></use></svg></span>
+                                <span><span class="font-bold block">Export backup file</span><span class="text-[10px] text-slate-500 dark:text-slate-400">Save your CV data as a JSON file</span></span>
+                            </button>
+                            <button onclick="document.getElementById('importBackupInput').click()" class="w-full text-left px-3.5 py-2.5 min-h-[44px] text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-blue-50 dark:hover:bg-blue-950/40 flex items-center gap-2.5 transition">
+                                <span class="p-1.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300"><svg class="icon w-4 h-4" aria-hidden="true"><use href="#i-upload"></use></svg></span>
+                                <span><span class="font-bold block">Import backup file</span><span class="text-[10px] text-slate-500 dark:text-slate-400">Load CV data from a JSON file</span></span>
+                            </button>
+                            <input type="file" id="importBackupInput" accept=".json,application/json" class="hidden" onchange="importBackupJSON(event)">
                         </div>
                     </div>
                 </div>
@@ -308,18 +316,16 @@
     </header>
 
     <!-- Main Studio Workspace -->
-    <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8 flex flex-col gap-6">
+    <main class="flex-1 max-w-[1600px] w-full mx-auto p-3 sm:p-6 lg:p-8 flex flex-col gap-6">
         
         <!-- Controls & Customization Bar (Layout, Themes, Fonts, Custom Colors) -->
         <div class="no-print flex flex-wrap items-center justify-between gap-4 bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
             
             <!-- Mobile View Switcher -->
             <div class="flex items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl lg:hidden w-full sm:w-auto">
-                <button onclick="setViewMode('editor')" id="tabBtnEditor" class="flex-1 sm:flex-none px-4 py-1.5 rounded-lg text-xs font-bold bg-white dark:bg-slate-700 text-blue-600 dark:text-blue-400 shadow-sm transition">
-                    ✏️ Form Editor
+                <button onclick="setViewMode('editor')" id="tabBtnEditor" class="flex-1 sm:flex-none px-4 min-h-[44px] rounded-lg text-xs font-bold bg-white dark:bg-slate-700 text-blue-600 dark:text-blue-400 shadow-sm transition flex items-center justify-center gap-1.5"><svg class="icon w-4 h-4" aria-hidden="true"><use href="#i-pencil"></use></svg> Form Editor
                 </button>
-                <button onclick="setViewMode('preview')" id="tabBtnPreview" class="flex-1 sm:flex-none px-4 py-1.5 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 transition">
-                    👁️ Live Preview
+                <button onclick="setViewMode('preview')" id="tabBtnPreview" class="flex-1 sm:flex-none px-4 min-h-[44px] rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 transition flex items-center justify-center gap-1.5"><svg class="icon w-4 h-4" aria-hidden="true"><use href="#i-eye"></use></svg> Live Preview
                 </button>
             </div>
 
@@ -329,7 +335,7 @@
                 <!-- Layout Template Dropdown -->
                 <div class="flex items-center gap-2">
                     <span class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Layout:</span>
-                    <select id="selectLayout" onchange="changeLayout(this.value)" class="text-xs font-semibold bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 py-1.5 text-slate-800 dark:text-slate-200 outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer">
+                    <select id="selectLayout" onchange="changeLayout(this.value)" class="text-xs font-semibold bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 min-h-[40px] text-slate-800 dark:text-slate-200 outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer">
                         <option value="modern-sidebar">Modern Sidebar</option>
                         <option value="executive-header">Executive Header</option>
                         <option value="minimal-ats">Minimalist ATS</option>
@@ -339,26 +345,28 @@
                 <!-- Font Style Picker -->
                 <div class="flex items-center gap-2">
                     <span class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Font:</span>
-                    <select id="selectFont" onchange="changeFont(this.value)" class="text-xs font-semibold bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 py-1.5 text-slate-800 dark:text-slate-200 outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer">
-                        <option value="'Plus Jakarta Sans', sans-serif">Plus Jakarta Sans</option>
-                        <option value="'Inter', sans-serif">Inter Clean</option>
-                        <option value="'Outfit', sans-serif">Outfit Modern</option>
-                        <option value="'Poppins', sans-serif">Poppins Geometric</option>
-                        <option value="'Roboto', sans-serif">Roboto Neutral</option>
-                        <option value="'Montserrat', sans-serif">Montserrat</option>
-                        <option value="'Lato', sans-serif">Lato Humanist</option>
-                        <option value="'Raleway', sans-serif">Raleway Elegant</option>
-                        <option value="'Playfair Display', serif">Playfair Serif</option>
-                        <option value="'Merriweather', serif">Merriweather Editorial</option>
-                        <option value="'Space Grotesk', sans-serif">Space Grotesk</option>
-                        <option value="'JetBrains Mono', monospace">JetBrains Code</option>
+                    <select id="selectFont" onchange="changeFont(this.value)" class="text-xs font-semibold bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 min-h-[40px] text-slate-800 dark:text-slate-200 outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer">
+                        <option value="'Plus Jakarta Sans', 'Hind Siliguri', 'Noto Sans Bengali', sans-serif">Plus Jakarta Sans</option>
+                        <option value="'Inter', 'Hind Siliguri', 'Noto Sans Bengali', sans-serif">Inter Clean</option>
+                        <option value="'Outfit', 'Hind Siliguri', 'Noto Sans Bengali', sans-serif">Outfit Modern</option>
+                        <option value="'Poppins', 'Hind Siliguri', 'Noto Sans Bengali', sans-serif">Poppins Geometric</option>
+                        <option value="'Roboto', 'Hind Siliguri', 'Noto Sans Bengali', sans-serif">Roboto Neutral</option>
+                        <option value="'Montserrat', 'Hind Siliguri', 'Noto Sans Bengali', sans-serif">Montserrat</option>
+                        <option value="'Lato', 'Hind Siliguri', 'Noto Sans Bengali', sans-serif">Lato Humanist</option>
+                        <option value="'Raleway', 'Hind Siliguri', 'Noto Sans Bengali', sans-serif">Raleway Elegant</option>
+                        <option value="'Playfair Display', 'Noto Sans Bengali', serif">Playfair Serif</option>
+                        <option value="'Merriweather', 'Noto Sans Bengali', serif">Merriweather Editorial</option>
+                        <option value="'Space Grotesk', 'Hind Siliguri', 'Noto Sans Bengali', sans-serif">Space Grotesk</option>
+                        <option value="'JetBrains Mono', 'Hind Siliguri', monospace">JetBrains Code</option>
+                        <option value="'Hind Siliguri', 'Noto Sans Bengali', sans-serif">Hind Siliguri (Bengali)</option>
+                        <option value="'Noto Sans Bengali', 'Hind Siliguri', sans-serif">Noto Sans Bengali</option>
                     </select>
                 </div>
 
                 <!-- PDF Margin Presets Selector (NEW) -->
                 <div class="flex items-center gap-2">
                     <span class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Margin:</span>
-                    <select id="selectMarginPreset" onchange="changeMarginPreset(this.value)" class="text-xs font-semibold bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 py-1.5 text-slate-800 dark:text-slate-200 outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer" title="Adjust page padding and content density">
+                    <select id="selectMarginPreset" onchange="changeMarginPreset(this.value)" class="text-xs font-semibold bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 min-h-[40px] text-slate-800 dark:text-slate-200 outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer" title="Adjust page padding and content density">
                         <option value="compact">Compact (8mm - Max Density)</option>
                         <option value="standard" selected>Standard (14mm - Balanced)</option>
                         <option value="relaxed">Relaxed (20mm - Spacious)</option>
@@ -368,7 +376,7 @@
                 <!-- Bullet Point Style Selector (NEW) -->
                 <div class="flex items-center gap-2">
                     <span class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Bullets:</span>
-                    <select id="selectBulletStyle" onchange="changeBulletStyle(this.value)" class="text-xs font-semibold bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 py-1.5 text-slate-800 dark:text-slate-200 outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer" title="Choose bullet icon style for work experience and projects">
+                    <select id="selectBulletStyle" onchange="changeBulletStyle(this.value)" class="text-xs font-semibold bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 min-h-[40px] text-slate-800 dark:text-slate-200 outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer" title="Choose bullet icon style for work experience and projects">
                         <option value="disc" selected>• Classic Dot</option>
                         <option value="dash">– Clean Dash</option>
                         <option value="arrow">▸ Modern Arrow</option>
@@ -382,14 +390,14 @@
                 <!-- Date Formatting Selector (NEW) -->
                 <div class="flex items-center gap-2">
                     <span class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Date:</span>
-                    <select id="selectDateFormat" onchange="changeDateFormat(this.value)" class="text-xs font-semibold bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 py-1.5 text-slate-800 dark:text-slate-200 outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer" title="Standardize date display format on CV">
-                        <option value="mon-yyyy" selected>Mon YYYY (Aug 2026)</option>
-                        <option value="month-yyyy">Month YYYY (August 2026)</option>
-                        <option value="yyyy-mm">YYYY-MM (2026-08)</option>
-                        <option value="mm-yyyy">MM/YYYY (08/2026)</option>
-                        <option value="yyyy">YYYY (2026)</option>
-                        <option value="dd-month-yyyy">DD Month YYYY (29 August 2026)</option>
-                        <option value="dd-mm-yyyy">DD/MM/YYYY (29/08/2026)</option>
+                    <select id="selectDateFormat" onchange="changeDateFormat(this.value)" class="text-xs font-semibold bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 min-h-[40px] text-slate-800 dark:text-slate-200 outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer" title="Standardize date display format on CV">
+                        <option value="mon-yyyy" selected>Mon YYYY</option>
+                        <option value="month-yyyy">Month YYYY</option>
+                        <option value="yyyy-mm">YYYY-MM</option>
+                        <option value="mm-yyyy">MM/YYYY</option>
+                        <option value="yyyy">YYYY</option>
+                        <option value="dd-month-yyyy">DD Month YYYY</option>
+                        <option value="dd-mm-yyyy">DD/MM/YYYY</option>
                         <option value="original">Original / Custom</option>
                     </select>
                 </div>
@@ -398,23 +406,23 @@
                 <div class="flex items-center gap-2">
                     <span class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Theme:</span>
                     <div class="flex items-center gap-1.5" id="themeDots">
-                        <button onclick="applyPresetTheme('sapphire')" class="w-6 h-6 rounded-full bg-[#1e293b] border-2 border-blue-500 hover:scale-110 transition shadow-xs" title="Sapphire Navy"></button>
-                        <button onclick="applyPresetTheme('emerald')" class="w-6 h-6 rounded-full bg-[#064e3b] border-2 border-emerald-500 hover:scale-110 transition shadow-xs" title="Emerald Executive"></button>
-                        <button onclick="applyPresetTheme('coral')" class="w-6 h-6 rounded-full bg-[#18181b] border-2 border-rose-500 hover:scale-110 transition shadow-xs" title="Slate & Coral"></button>
-                        <button onclick="applyPresetTheme('amethyst')" class="w-6 h-6 rounded-full bg-[#3b0764] border-2 border-purple-500 hover:scale-110 transition shadow-xs" title="Amethyst Violet"></button>
-                        <button onclick="applyPresetTheme('amber')" class="w-6 h-6 rounded-full bg-[#451a03] border-2 border-amber-500 hover:scale-110 transition shadow-xs" title="Warm Amber"></button>
-                        <button onclick="applyPresetTheme('monochrome')" class="w-6 h-6 rounded-full bg-[#000000] border-2 border-slate-400 hover:scale-110 transition shadow-xs" title="Monochrome Clean"></button>
+                        <button onclick="applyPresetTheme('sapphire')" class="w-10 h-10 rounded-full bg-[#1e293b] border-2 border-blue-500 hover:scale-110 transition shadow-xs" title="Sapphire Navy" aria-label="Theme: Sapphire Navy"></button>
+                        <button onclick="applyPresetTheme('emerald')" class="w-10 h-10 rounded-full bg-[#064e3b] border-2 border-emerald-500 hover:scale-110 transition shadow-xs" title="Emerald Executive" aria-label="Theme: Emerald Executive"></button>
+                        <button onclick="applyPresetTheme('coral')" class="w-10 h-10 rounded-full bg-[#18181b] border-2 border-rose-500 hover:scale-110 transition shadow-xs" title="Slate & Coral" aria-label="Theme: Slate & Coral"></button>
+                        <button onclick="applyPresetTheme('amethyst')" class="w-10 h-10 rounded-full bg-[#3b0764] border-2 border-purple-500 hover:scale-110 transition shadow-xs" title="Amethyst Violet" aria-label="Theme: Amethyst Violet"></button>
+                        <button onclick="applyPresetTheme('amber')" class="w-10 h-10 rounded-full bg-[#451a03] border-2 border-amber-500 hover:scale-110 transition shadow-xs" title="Warm Amber" aria-label="Theme: Warm Amber"></button>
+                        <button onclick="applyPresetTheme('monochrome')" class="w-10 h-10 rounded-full bg-[#000000] border-2 border-slate-400 hover:scale-110 transition shadow-xs" title="Monochrome Clean" aria-label="Theme: Monochrome Clean"></button>
                     </div>
                 </div>
 
                 <!-- Custom Color Picker Trigger -->
-                <button onclick="toggleCustomColorBar()" id="btnCustomColors" class="px-3 py-1.5 text-xs font-bold text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-xl border border-slate-200 dark:border-slate-700 transition">
-                    🎨 Colors
+                <button onclick="toggleCustomColorBar()" id="btnCustomColors" class="px-3 min-h-[40px] text-xs font-bold text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-xl border border-slate-200 dark:border-slate-700 transition flex items-center gap-1.5" aria-haspopup="true">
+                    <svg class="icon w-4 h-4" aria-hidden="true"><use href="#i-palette"></use></svg> Colors
                 </button>
             </div>
 
             <div class="flex items-center gap-2 text-xs font-semibold text-slate-500 dark:text-slate-400">
-                <span>📄 Format: <strong class="text-slate-800 dark:text-slate-200">A4 Single Page</strong></span>
+                <span class="flex items-center gap-1.5"><svg class="icon w-4 h-4" aria-hidden="true"><use href="#i-file"></use></svg> Format: <strong class="text-slate-800 dark:text-slate-200">A4 Single Page</strong></span>
             </div>
         </div>
 
@@ -435,8 +443,8 @@
                 </div>
             </div>
             
-            <button onclick="toggleCustomColorBar()" class="text-xs font-bold text-slate-500 hover:text-slate-700 dark:hover:text-slate-300">
-                Close ✕
+            <button onclick="closeCustomColorBar()" class="px-3 min-h-[40px] text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white flex items-center gap-1.5" aria-label="Close color settings">
+                Close <svg class="icon w-3.5 h-3.5" aria-hidden="true"><use href="#i-x"></use></svg>
             </button>
         </div>
 
@@ -444,19 +452,19 @@
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             
             <!-- LEFT COLUMN: FORM CONTROLS & SECTIONS -->
-            <div id="editorPane" class="lg:col-span-6 space-y-6">
+            <div id="editorPane" class="no-print lg:col-span-5 space-y-6 min-w-0">
                 
                 <!-- DYNAMIC CV PROGRESS & PAGE FIT INDICATOR CARD -->
                 <div class="bg-gradient-to-r from-blue-900/10 via-indigo-900/5 to-slate-900/10 dark:from-blue-950/40 dark:via-indigo-950/20 dark:to-slate-900/40 bg-white dark:bg-slate-900 rounded-2xl p-5 border border-blue-200/80 dark:border-blue-900/40 shadow-sm space-y-3.5">
                     <div class="flex items-center justify-between">
                         <div class="flex items-center gap-2.5">
-                            <span class="p-2 rounded-xl bg-blue-600 text-white text-xs font-black shadow-xs">🚀</span>
+                            <span class="p-2 rounded-xl bg-blue-600 text-white shadow-xs flex"><svg class="icon w-5 h-5" aria-hidden="true"><use href="#i-gauge"></use></svg></span>
                             <div>
                                 <div class="flex items-center gap-2">
                                     <h3 class="font-extrabold text-sm text-slate-900 dark:text-white">CV Strength Score</h3>
                                     <span id="cvScoreBadge" class="px-2 py-0.5 text-[10px] font-black rounded-md bg-blue-100 dark:bg-blue-900/60 text-blue-700 dark:text-blue-300">Strong</span>
                                 </div>
-                                <p class="text-[11px] text-slate-500 dark:text-slate-400">ATS optimization & content completeness</p>
+                                <p class="text-[11px] text-slate-600 dark:text-slate-400">How complete your CV content is</p>
                             </div>
                         </div>
                         <div class="text-right">
@@ -476,12 +484,9 @@
                             <span class="font-semibold text-slate-700 dark:text-slate-300" id="pageFitLabel">A4 Page Fit: <strong>Optimal 1-Page</strong></span>
                         </div>
                         <div class="flex items-center gap-2">
-                            <button onclick="openAiAnalysisModal()" class="text-[11px] font-bold text-purple-600 dark:text-purple-400 hover:text-purple-700 bg-purple-50 dark:bg-purple-950/40 border border-purple-200 dark:border-purple-800 px-2 py-0.5 rounded-lg flex items-center gap-1 transition">
-                                <span>✨</span> AI Audit
-                            </button>
-                            <button onclick="toggleProgressDrawer()" class="text-[11px] font-bold text-blue-600 dark:text-blue-400 hover:underline flex items-center gap-1">
+                            <button onclick="toggleProgressDrawer()" class="px-2 min-h-[40px] text-[11px] font-bold text-blue-600 dark:text-blue-400 hover:underline flex items-center gap-1">
                                 <span id="progressDrawerToggleText">View Checklist</span>
-                                <span id="progressDrawerArrow">▾</span>
+                                <span id="progressDrawerArrow" class="inline-flex transition-transform"><svg class="icon w-3.5 h-3.5" aria-hidden="true"><use href="#i-chevron"></use></svg></span>
                             </button>
                         </div>
                     </div>
@@ -489,28 +494,28 @@
                     <!-- Expandable Checklist Breakdown (Collapsible) -->
                     <div id="progressDrawer" class="hidden pt-3 border-t border-slate-200 dark:border-slate-800/80 grid grid-cols-2 gap-2 text-[11px] font-semibold text-slate-700 dark:text-slate-300">
                         <div class="flex items-center gap-1.5" id="chkItem-name">
-                            <span class="chk-icon text-emerald-500">✓</span> <span>Full Name & Title</span>
+                            <span class="chk-icon text-emerald-500 inline-flex"><svg class="icon w-3.5 h-3.5" aria-hidden="true"><use href="#i-check"></use></svg></span> <span>Full Name & Title</span>
                         </div>
                         <div class="flex items-center gap-1.5" id="chkItem-contact">
-                            <span class="chk-icon text-emerald-500">✓</span> <span>Email & Phone</span>
+                            <span class="chk-icon text-emerald-500 inline-flex"><svg class="icon w-3.5 h-3.5" aria-hidden="true"><use href="#i-check"></use></svg></span> <span>Email & Phone</span>
                         </div>
                         <div class="flex items-center gap-1.5" id="chkItem-about">
-                            <span class="chk-icon text-emerald-500">✓</span> <span>Summary Statement</span>
+                            <span class="chk-icon text-emerald-500 inline-flex"><svg class="icon w-3.5 h-3.5" aria-hidden="true"><use href="#i-check"></use></svg></span> <span>Summary Statement</span>
                         </div>
                         <div class="flex items-center gap-1.5" id="chkItem-work">
-                            <span class="chk-icon text-emerald-500">✓</span> <span>Work Experience</span>
+                            <span class="chk-icon text-emerald-500 inline-flex"><svg class="icon w-3.5 h-3.5" aria-hidden="true"><use href="#i-check"></use></svg></span> <span>Work Experience</span>
                         </div>
                         <div class="flex items-center gap-1.5" id="chkItem-edu">
-                            <span class="chk-icon text-emerald-500">✓</span> <span>Education Details</span>
+                            <span class="chk-icon text-emerald-500 inline-flex"><svg class="icon w-3.5 h-3.5" aria-hidden="true"><use href="#i-check"></use></svg></span> <span>Education Details</span>
                         </div>
                         <div class="flex items-center gap-1.5" id="chkItem-skills">
-                            <span class="chk-icon text-emerald-500">✓</span> <span>Key Skills (3+)</span>
+                            <span class="chk-icon text-emerald-500 inline-flex"><svg class="icon w-3.5 h-3.5" aria-hidden="true"><use href="#i-check"></use></svg></span> <span>Key Skills (3+)</span>
                         </div>
                         <div class="flex items-center gap-1.5" id="chkItem-social">
-                            <span class="chk-icon text-emerald-500">✓</span> <span>Social / Portfolio</span>
+                            <span class="chk-icon text-emerald-500 inline-flex"><svg class="icon w-3.5 h-3.5" aria-hidden="true"><use href="#i-check"></use></svg></span> <span>Social / Portfolio</span>
                         </div>
                         <div class="flex items-center gap-1.5" id="chkItem-qr">
-                            <span class="chk-icon text-emerald-500">✓</span> <span>QR Contact Code</span>
+                            <span class="chk-icon text-emerald-500 inline-flex"><svg class="icon w-3.5 h-3.5" aria-hidden="true"><use href="#i-check"></use></svg></span> <span>QR Contact Code</span>
                         </div>
                     </div>
                 </div>
@@ -543,12 +548,12 @@
                         </div>
 
                         <!-- Shapes selector -->
-                        <div class="flex items-center gap-1.5 pt-1">
-                            <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mr-1">Shape:</span>
-                            <button onclick="setPhotoShape('shape-rounded')" class="px-2.5 py-1 text-[11px] font-semibold bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-md hover:border-blue-500 transition">Rounded</button>
-                            <button onclick="setPhotoShape('shape-circle')" class="px-2.5 py-1 text-[11px] font-semibold bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-md hover:border-blue-500 transition">Circle</button>
-                            <button onclick="setPhotoShape('shape-square')" class="px-2.5 py-1 text-[11px] font-semibold bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-md hover:border-blue-500 transition">Square</button>
-                            <button onclick="setPhotoShape('shape-diamond')" class="px-2.5 py-1 text-[11px] font-semibold bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-md hover:border-blue-500 transition">Diamond</button>
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <span class="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mr-1">Shape:</span>
+                            <button onclick="setPhotoShape('shape-rounded')" class="px-3 min-h-[40px] text-[11px] font-semibold bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-md hover:border-blue-500 transition">Rounded</button>
+                            <button onclick="setPhotoShape('shape-circle')" class="px-3 min-h-[40px] text-[11px] font-semibold bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-md hover:border-blue-500 transition">Circle</button>
+                            <button onclick="setPhotoShape('shape-square')" class="px-3 min-h-[40px] text-[11px] font-semibold bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-md hover:border-blue-500 transition">Square</button>
+                            <button onclick="setPhotoShape('shape-diamond')" class="px-3 min-h-[40px] text-[11px] font-semibold bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-md hover:border-blue-500 transition">Diamond</button>
                         </div>
                     </div>
 
@@ -556,7 +561,7 @@
                     <div class="p-3.5 bg-slate-50 dark:bg-slate-800/60 rounded-xl border border-slate-200 dark:border-slate-700/60 space-y-3">
                         <div class="flex items-center justify-between">
                             <label class="text-xs font-bold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
-                                <span>📱</span> QR Contact Code
+                                <span class="inline-flex text-blue-600 dark:text-blue-400"><svg class="icon w-4 h-4" aria-hidden="true"><use href="#i-qr"></use></svg></span> QR Contact Code
                             </label>
                             <label class="text-[11px] font-semibold text-blue-600 dark:text-blue-400 hover:underline cursor-pointer flex items-center gap-1">
                                 <input type="checkbox" id="chkShowQR" checked onchange="toggleQRVisibility(this.checked)" class="rounded text-blue-600">
@@ -611,9 +616,9 @@
                     <div class="pt-2 border-t border-slate-100 dark:border-slate-800 space-y-2.5">
                         <div class="flex items-center justify-between">
                             <label class="text-xs font-bold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
-                                <span>🌐</span> Social Media & Portfolio Links
+                                <span class="inline-flex text-blue-600 dark:text-blue-400"><svg class="icon w-4 h-4" aria-hidden="true"><use href="#i-link"></use></svg></span> Social Media & Portfolio Links
                             </label>
-                            <button onclick="addSocialLink()" class="px-2.5 py-1 text-xs font-bold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/30 hover:bg-blue-100 dark:hover:bg-blue-900/50 rounded-lg transition">
+                            <button onclick="addSocialLink()" class="px-3 min-h-[40px] text-xs font-bold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/30 hover:bg-blue-100 dark:hover:bg-blue-900/50 rounded-lg transition">
                                 + Add Link
                             </button>
                         </div>
@@ -624,12 +629,7 @@
                         <div class="flex items-center justify-between mb-1">
                             <label class="text-[11px] font-bold text-slate-600 dark:text-slate-400">Professional Summary / Objective</label>
                             <div class="flex items-center gap-1.5">
-                                <button type="button" onclick="openActionVerbsDrawer()" class="text-[11px] font-semibold text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 px-2 py-0.5 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-1 transition" title="Browse high-impact action verbs">
-                                    <span>⚡</span> Verbs
-                                </button>
-                                <button type="button" onclick="openAiSummaryModal()" class="text-[11px] font-bold text-purple-600 dark:text-purple-400 hover:text-purple-700 dark:hover:text-purple-300 bg-purple-50 dark:bg-purple-950/50 border border-purple-200 dark:border-purple-800/80 px-2 py-0.5 rounded-md flex items-center gap-1 transition active:scale-95" title="Generate or elevate summary with AI">
-                                    <span>✨</span> AI Suggest
-                                </button>
+                                <button type="button" onclick="openActionVerbsDrawer()" class="px-2.5 min-h-[40px] text-[11px] font-semibold text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-1 transition" title="Browse action verbs"><svg class="icon w-3.5 h-3.5" aria-hidden="true"><use href="#i-type"></use></svg> Verbs</button>
                             </div>
                         </div>
                         <textarea id="inAbout" rows="3" placeholder="Write a crisp 2-3 sentence overview of your domain expertise, leadership, and achievements..." class="w-full px-3 py-2 text-xs font-medium bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg outline-none focus:ring-2 focus:ring-blue-500 text-slate-900 dark:text-slate-100 leading-relaxed" oninput="sync()"></textarea>
@@ -644,10 +644,10 @@
                             <h3 class="font-bold text-sm text-slate-800 dark:text-slate-100">Work Experience</h3>
                         </div>
                         <div class="flex items-center gap-2">
-                            <button type="button" onclick="autoFormatAllInputDates()" class="text-[11px] font-semibold text-slate-500 hover:text-blue-600 dark:text-slate-400 px-2 py-0.5 rounded-lg border border-slate-200 dark:border-slate-700 transition" title="Auto-format all job dates to the selected preset">
-                                ⚡ Format Dates
+                            <button type="button" onclick="autoFormatAllInputDates()" class="text-[11px] font-semibold text-slate-600 hover:text-blue-600 dark:text-slate-300 px-2.5 min-h-[40px] rounded-lg border border-slate-200 dark:border-slate-700 transition flex items-center gap-1" title="Auto-format all job dates to the selected preset">
+                                <svg class="icon w-3.5 h-3.5" aria-hidden="true"><use href="#i-bolt"></use></svg> Format Dates
                             </button>
-                            <button onclick="addWork()" class="px-2.5 py-1 text-xs font-bold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/30 hover:bg-blue-100 rounded-lg transition">
+                            <button onclick="addWork()" class="px-3 min-h-[40px] text-xs font-bold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/30 hover:bg-blue-100 rounded-lg transition">
                                 + Add Job
                             </button>
                         </div>
@@ -662,7 +662,7 @@
                             <span class="text-blue-600 dark:text-blue-400 font-black text-sm">03</span>
                             <h3 class="font-bold text-sm text-slate-800 dark:text-slate-100">Education</h3>
                         </div>
-                        <button onclick="addEdu()" class="px-2.5 py-1 text-xs font-bold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/30 hover:bg-blue-100 rounded-lg transition">
+                        <button onclick="addEdu()" class="px-3 min-h-[40px] text-xs font-bold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/30 hover:bg-blue-100 rounded-lg transition">
                             + Add Degree
                         </button>
                     </div>
@@ -676,7 +676,7 @@
                             <span class="text-blue-600 dark:text-blue-400 font-black text-sm">04</span>
                             <h3 class="font-bold text-sm text-slate-800 dark:text-slate-100">Projects & Achievements</h3>
                         </div>
-                        <button onclick="addProject()" class="px-2.5 py-1 text-xs font-bold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/30 hover:bg-blue-100 rounded-lg transition">
+                        <button onclick="addProject()" class="px-3 min-h-[40px] text-xs font-bold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/30 hover:bg-blue-100 rounded-lg transition">
                             + Add Project
                         </button>
                     </div>
@@ -684,7 +684,7 @@
                 </div>
 
                 <!-- Section 5: Skills & Languages -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-stretch">
                     <!-- Skills -->
                     <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
                         <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
@@ -693,10 +693,7 @@
                                 <h3 class="font-bold text-sm text-slate-800 dark:text-slate-100">Core Skills</h3>
                             </div>
                             <div class="flex items-center gap-1.5">
-                                <button type="button" onclick="openAiSkillsModal()" class="text-[11px] font-bold text-purple-600 dark:text-purple-400 hover:text-purple-700 bg-purple-50 dark:bg-purple-950/40 border border-purple-200 dark:border-purple-800/80 px-2 py-0.5 rounded-lg flex items-center gap-1 transition" title="Get role-specific skill suggestions">
-                                    <span>✨</span> AI Skills
-                                </button>
-                                <button onclick="addSkill()" class="px-2 py-1 text-xs font-bold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/30 hover:bg-blue-100 rounded-lg transition">
+                                <button onclick="addSkill()" class="px-3 min-h-[40px] text-xs font-bold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/30 hover:bg-blue-100 rounded-lg transition">
                                     + Add
                                 </button>
                             </div>
@@ -711,7 +708,7 @@
                                 <span class="text-blue-600 dark:text-blue-400 font-black text-sm">06</span>
                                 <h3 class="font-bold text-sm text-slate-800 dark:text-slate-100">Languages</h3>
                             </div>
-                            <button onclick="addLang()" class="px-2 py-1 text-xs font-bold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/30 hover:bg-blue-100 rounded-lg transition">
+                            <button onclick="addLang()" class="px-3 min-h-[40px] text-xs font-bold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/30 hover:bg-blue-100 rounded-lg transition">
                                 + Add
                             </button>
                         </div>
@@ -726,7 +723,7 @@
                             <span class="text-blue-600 dark:text-blue-400 font-black text-sm">07</span>
                             <h3 class="font-bold text-sm text-slate-800 dark:text-slate-100">References & Verification</h3>
                         </div>
-                        <button onclick="addRef()" class="px-2.5 py-1 text-xs font-bold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/30 hover:bg-blue-100 rounded-lg transition">
+                        <button onclick="addRef()" class="px-3 min-h-[40px] text-xs font-bold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/30 hover:bg-blue-100 rounded-lg transition">
                             + Add Reference
                         </button>
                     </div>
@@ -735,11 +732,11 @@
                     <div class="pt-3 border-t border-slate-100 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-3 gap-3">
                         <div class="sm:col-span-2">
                             <label class="text-[11px] font-bold text-slate-600 dark:text-slate-400 mb-1 block">Declaration Statement</label>
-                            <input type="text" id="inDec" value="I hereby declare that all information provided is true and verified." class="w-full px-3 py-2 text-xs font-medium bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg outline-none focus:ring-2 focus:ring-blue-500 text-slate-900 dark:text-slate-100" oninput="sync()">
+                            <textarea id="inDec" rows="2" class="w-full px-3 py-2 text-xs font-medium bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg outline-none focus:ring-2 focus:ring-blue-500 text-slate-900 dark:text-slate-100" oninput="sync()">I hereby declare that all information provided is true and verified.</textarea>
                         </div>
                         <div>
                             <label class="text-[11px] font-bold text-slate-600 dark:text-slate-400 mb-1 block">Date & Place</label>
-                            <input type="text" id="inDate" placeholder="e.g. 29 August 2026" class="w-full px-3 py-2 text-xs font-medium bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg outline-none focus:ring-2 focus:ring-blue-500 text-slate-900 dark:text-slate-100" oninput="sync()">
+                            <input type="text" id="inDate" placeholder="e.g. today's date" class="w-full px-3 py-2 text-xs font-medium bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg outline-none focus:ring-2 focus:ring-blue-500 text-slate-900 dark:text-slate-100" oninput="sync()">
                         </div>
                     </div>
                 </div>
@@ -747,7 +744,7 @@
             </div>
 
             <!-- RIGHT COLUMN: INTERACTIVE A4 LIVE PREVIEW -->
-            <div id="previewPane" class="lg:col-span-6 sticky top-20">
+            <div id="previewPane" class="lg:col-span-7 lg:sticky lg:top-[76px] min-w-0">
                 <div class="bg-white dark:bg-slate-900 rounded-3xl p-4 border border-slate-200 dark:border-slate-800 shadow-xl space-y-4">
                     
                     <!-- Preview Toolbar (Zoom, Fit, Page Status) -->
@@ -755,21 +752,21 @@
                         <div class="flex items-center gap-2">
                             <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
                             <span class="text-xs font-bold text-slate-800 dark:text-slate-200">A4 Live Print Sheet</span>
-                            <span class="text-[10px] text-slate-400 uppercase font-bold tracking-wider">(210 × 297 mm)</span>
+                            <span class="text-[10px] text-slate-500 dark:text-slate-400 uppercase font-bold tracking-wider hidden sm:inline">(210 × 297 mm)</span>
                         </div>
 
                         <!-- Zoom Controls -->
                         <div class="flex items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl">
-                            <button onclick="adjustZoom(-0.05)" class="w-7 h-7 flex items-center justify-center text-xs font-black text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-700 rounded-lg transition" title="Zoom Out">-</button>
-                            <span id="zoomLabel" class="text-[11px] font-bold px-2 text-slate-600 dark:text-slate-300 min-w-[42px] text-center">80%</span>
-                            <button onclick="adjustZoom(0.05)" class="w-7 h-7 flex items-center justify-center text-xs font-black text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-700 rounded-lg transition" title="Zoom In">+</button>
-                            <button onclick="fitPreviewToWidth()" class="px-2.5 py-1 text-[10px] font-bold text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-700 rounded-lg transition" title="Auto Fit Container">Fit</button>
-                            <button onclick="resetZoom()" class="px-2 py-1 text-[10px] font-bold text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-700 rounded-lg transition" title="100% Scale">1:1</button>
+                            <button onclick="adjustZoom(-0.05)" class="w-10 h-10 flex items-center justify-center text-sm font-black text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-700 rounded-lg transition" title="Zoom Out">-</button>
+                            <span id="zoomLabel" class="text-[11px] font-bold px-1 text-slate-600 dark:text-slate-300 min-w-[42px] text-center">Fit</span>
+                            <button onclick="adjustZoom(0.05)" class="w-10 h-10 flex items-center justify-center text-sm font-black text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-700 rounded-lg transition" title="Zoom In">+</button>
+                            <button onclick="fitPreviewToWidth()" class="px-3 min-h-[40px] text-[11px] font-bold text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-700 rounded-lg transition" title="Fit whole page width">Fit</button>
+                            <button onclick="resetZoom()" class="px-3 min-h-[40px] text-[11px] font-bold text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-700 rounded-lg transition" title="Actual size">1:1</button>
                         </div>
                     </div>
 
                     <!-- Live Viewport Container -->
-                    <div id="previewViewport" class="cv-preview-viewport bg-slate-100/70 dark:bg-slate-950/70 rounded-2xl p-4 overflow-auto flex justify-center min-h-[520px] max-h-[78vh] relative">
+                    <div id="previewViewport" class="cv-preview-viewport bg-slate-100/70 dark:bg-slate-950/70 rounded-2xl p-3 sm:p-4 overflow-auto flex justify-center min-h-[420px] lg:max-h-[calc(100vh-210px)] relative">
                         
                         <!-- Scalable wrapper container -->
                         <div id="scaleWrapper" class="transition-transform duration-150 origin-top">
@@ -792,15 +789,15 @@
                                                 <h4 class="text-[11px] font-black uppercase tracking-wider pb-1.5 mb-2.5 border-b border-white/20">Contact</h4>
                                                 <div class="space-y-2 text-[10px] leading-relaxed opacity-95">
                                                     <div class="flex items-center gap-2">
-                                                        <span class="text-xs">✉️</span>
+                                                        <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>
                                                         <span id="outEmail" class="break-all font-medium">istiak@example.com</span>
                                                     </div>
                                                     <div class="flex items-center gap-2">
-                                                        <span class="text-xs">📞</span>
+                                                        <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.9a2 2 0 0 1-.5 2.1L8.1 10a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.9.5 2.9.7a2 2 0 0 1 1.6 2z"/></svg>
                                                         <span id="outPhone" class="font-medium">+880 1700-000000</span>
                                                     </div>
                                                     <div class="flex items-start gap-2">
-                                                        <span class="text-xs">📍</span>
+                                                        <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>
                                                         <span id="outAddress" class="font-medium">Dhaka, Bangladesh</span>
                                                     </div>
                                                 </div>
@@ -885,7 +882,7 @@
                                         <div class="pt-3 border-t border-slate-200 flex justify-between items-end text-[9px] text-slate-500">
                                             <div>
                                                 <p id="outDec" class="italic max-w-[240px] leading-tight">I hereby declare that the information is true to my knowledge.</p>
-                                                <p class="font-bold mt-1 text-slate-700">Date: <span id="outDate" class="font-medium">29 August 2026</span></p>
+                                                <p class="font-bold mt-1 text-slate-700">Date: <span id="outDate" class="font-medium"></span></p>
                                             </div>
                                             <div class="text-center">
                                                 <div class="w-28 border-b border-slate-800 pb-1 mb-1 font-serif italic text-[11px] text-slate-700" id="signLine">Istiak Islam</div>
@@ -955,7 +952,7 @@
                                     <!-- Bottom declaration -->
                                     <div class="pt-3 border-t border-slate-200 flex justify-between items-end text-[9px] text-slate-500">
                                         <p id="outDecExec">Declaration: Verified and true.</p>
-                                        <p class="font-bold text-slate-700">Date: <span id="outDateExec">29 August 2026</span></p>
+                                        <p class="font-bold text-slate-700">Date: <span id="outDateExec"></span></p>
                                     </div>
                                 </div>
 
@@ -1008,7 +1005,7 @@
 
                                     <div class="pt-2 border-t border-slate-200 flex justify-between text-[9px] text-slate-500">
                                         <span id="outDecAts">Certified correct and true.</span>
-                                        <span>Date: <span id="outDateAts">29-08-2026</span></span>
+                                        <span>Date: <span id="outDateAts"></span></span>
                                     </div>
                                 </div>
 
@@ -1019,9 +1016,9 @@
                     <!-- Footer Help & Export Tips -->
                     <div class="no-print flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 px-1">
                         <div class="flex items-center gap-2">
-                            <span>💡 Tip: Best printed with background graphics enabled</span>
+                            <span class="flex items-center gap-1.5"><svg class="icon w-4 h-4" aria-hidden="true"><use href="#i-bulb"></use></svg> Tip: for selectable text that job portals can read, use Print, then Save as PDF (margins: None, background graphics on).</span>
                         </div>
-                        <button onclick="window.print()" class="text-blue-600 dark:text-blue-400 font-bold hover:underline">
+                        <button onclick="printCV()" class="px-2 min-h-[40px] text-blue-600 dark:text-blue-400 font-bold hover:underline flex items-center gap-1.5">
                             Print (Ctrl+P)
                         </button>
                     </div>
@@ -1033,284 +1030,21 @@
 
     </main>
 
-    <!-- BEAUTIFUL, RESPONSIVE FOOTER DESIGN -->
-    <footer class="no-print mt-12 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 transition-colors">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-            <div class="flex flex-col md:flex-row items-center justify-between gap-6">
-                
-                <!-- Left brand & description -->
-                <div class="flex items-center gap-3 text-center md:text-left">
-                    <div class="w-9 h-9 rounded-xl bg-blue-600 flex items-center justify-center text-white font-black text-base shadow-sm">
-                        ⚡
-                    </div>
-                    <div>
-                        <div class="font-extrabold text-sm text-slate-900 dark:text-white">FAST CV Studio</div>
-                        <p class="text-xs text-slate-500 dark:text-slate-400">Lightning-Fast Single-Page A4 Resume Engine</p>
-                    </div>
-                </div>
-
-                <!-- Center feature badges -->
-                <div class="flex flex-wrap items-center justify-center gap-2 text-xs font-semibold text-slate-600 dark:text-slate-300">
-                    <span class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700/60">📄 210 × 297mm A4</span>
-                    <span class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700/60">🔒 100% Client-Side</span>
-                    <span class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700/60">🎯 ATS-Optimized</span>
-                    <span class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700/60">⚡ Instant Export</span>
-                </div>
-
-                <!-- Right copyright & quick shortcuts -->
-                <div class="text-center md:text-right text-xs text-slate-500 dark:text-slate-400">
-                    <div>© 2026 FAST CV Builder. All rights reserved.</div>
-                    <div class="text-[11px] text-slate-400 mt-0.5">Designed with precision for developers & executives</div>
-                </div>
-
-            </div>
-        </div>
+    <footer class="no-print mt-10 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800">
+        <div class="max-w-[1600px] mx-auto px-4 py-4 text-center text-xs font-medium text-slate-600 dark:text-slate-300">© <span id="footerYear">2026</span> FAST CV · Developed by Md. Istiak Islam · Your CV is saved only in this browser.</div>
     </footer>
 
-    <!-- Modular Script Engine -->
-    <script src="/src/app.js"></script>
-
-    <!-- ========================================================================= -->
-    <!-- AI MODALS & INTERACTIVE OVERLAYS                                          -->
-    <!-- ========================================================================= -->
-
-    <!-- 1. AI RESUME ANALYSIS & ATS AUDIT MODAL -->
-    <div id="modalAiAnalysis" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-        <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl max-w-2xl w-full p-6 space-y-5 max-h-[90vh] overflow-y-auto">
-            <!-- Modal Header -->
-            <div class="flex items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-800">
-                <div class="flex items-center gap-2.5">
-                    <span class="p-2 rounded-xl bg-gradient-to-tr from-purple-600 to-indigo-600 text-white text-base shadow-sm">✨</span>
-                    <div>
-                        <h2 class="text-lg font-black text-slate-900 dark:text-white">AI Resume & ATS Analysis</h2>
-                        <p class="text-xs text-slate-500 dark:text-slate-400">Comprehensive ATS scoring, keyword audit & impact assessment</p>
-                    </div>
-                </div>
-                <button onclick="closeAiAnalysisModal()" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-lg p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition">✕</button>
-            </div>
-
-            <!-- Loading Spinner State -->
-            <div id="aiAnalysisLoading" class="py-12 flex flex-col items-center justify-center space-y-4 text-center">
-                <div class="w-12 h-12 border-4 border-purple-200 border-t-purple-600 rounded-full animate-spin"></div>
-                <div>
-                    <h3 class="font-bold text-sm text-slate-900 dark:text-white">Analyzing Resume with Gemini AI...</h3>
-                    <p class="text-xs text-slate-500 mt-1">Evaluating ATS keyword match, action verb density, and quantifiable impact</p>
-                </div>
-            </div>
-
-            <!-- Analysis Results Content -->
-            <div id="aiAnalysisContent" class="hidden space-y-5">
-                
-                <!-- Score Overview Banner -->
-                <div class="bg-gradient-to-r from-purple-50 via-indigo-50 to-blue-50 dark:from-purple-950/30 dark:via-indigo-950/20 dark:to-blue-950/30 p-4 rounded-2xl border border-purple-200/70 dark:border-purple-900/40 flex items-center justify-between">
-                    <div>
-                        <div class="flex items-center gap-2">
-                            <span class="text-2xl font-black text-purple-700 dark:text-purple-300" id="aiAtsScore">94%</span>
-                            <span class="px-2.5 py-0.5 text-xs font-black rounded-lg bg-purple-600 text-white" id="aiAtsGrade">Grade A+</span>
-                        </div>
-                        <p class="text-xs font-semibold text-slate-700 dark:text-slate-300 mt-1" id="aiAtsVerdict">
-                            Strong candidate profile with high ATS keyword alignment and clear career progression.
-                        </p>
-                    </div>
-                    <button onclick="runAiResumeAnalysis()" class="px-3 py-1.5 rounded-xl text-xs font-bold text-purple-600 dark:text-purple-400 bg-white dark:bg-slate-800 border border-purple-200 dark:border-purple-800 shadow-2xs hover:bg-purple-50 transition flex items-center gap-1.5 shrink-0">
-                        <span>🔄</span> Re-Audit
-                    </button>
-                </div>
-
-                <!-- 2 Column Breakdown -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    
-                    <!-- Strengths Card -->
-                    <div class="p-4 bg-emerald-50/60 dark:bg-emerald-950/20 rounded-2xl border border-emerald-200 dark:border-emerald-900/40 space-y-2.5">
-                        <div class="flex items-center gap-1.5 font-bold text-xs text-emerald-800 dark:text-emerald-300">
-                            <span>✅</span> Key Strengths
-                        </div>
-                        <div id="aiStrengthsList" class="space-y-1.5 text-xs text-slate-700 dark:text-slate-300"></div>
-                    </div>
-
-                    <!-- Improvements Card -->
-                    <div class="p-4 bg-amber-50/60 dark:bg-amber-950/20 rounded-2xl border border-amber-200 dark:border-amber-900/40 space-y-2.5">
-                        <div class="flex items-center gap-1.5 font-bold text-xs text-amber-800 dark:text-amber-300">
-                            <span>💡</span> Actionable Recommendations
-                        </div>
-                        <div id="aiImprovementsList" class="space-y-1.5 text-xs text-slate-700 dark:text-slate-300"></div>
-                    </div>
-
-                </div>
-
-                <!-- Missing Keywords Section -->
-                <div class="p-4 bg-slate-50 dark:bg-slate-800/60 rounded-2xl border border-slate-200 dark:border-slate-700/60 space-y-2.5">
-                    <div class="flex items-center justify-between">
-                        <div class="font-bold text-xs text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
-                            <span>🎯</span> Recommended Industry Keywords for Your Role
-                        </div>
-                        <span class="text-[10px] text-slate-500">Click any keyword to add to Skills</span>
-                    </div>
-                    <div id="aiKeywordsList" class="flex flex-wrap gap-1.5"></div>
-                </div>
-
-                <!-- Bullet Points & Layout Audit -->
-                <div class="p-4 bg-slate-50 dark:bg-slate-800/60 rounded-2xl border border-slate-200 dark:border-slate-700/60 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                    <div>
-                        <span class="font-bold text-slate-800 dark:text-slate-200 block mb-1">📊 Bullet Quantification:</span>
-                        <p class="text-slate-600 dark:text-slate-400" id="aiBulletAuditComment"></p>
-                    </div>
-                    <div>
-                        <span class="font-bold text-slate-800 dark:text-slate-200 block mb-1">📄 1-Page A4 Length:</span>
-                        <p class="text-slate-600 dark:text-slate-400" id="aiLengthAuditComment"></p>
-                    </div>
-                </div>
-
-            </div>
-
-            <!-- Modal Footer -->
-            <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex justify-end">
-                <button onclick="closeAiAnalysisModal()" class="px-5 py-2 rounded-xl text-xs font-bold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
-                    Done
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- 2. AI PROFESSIONAL SUMMARY GENERATOR & IMPROVER MODAL -->
-    <div id="modalAiSummary" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-        <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl max-w-xl w-full p-6 space-y-4 max-h-[90vh] overflow-y-auto">
-            <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
-                <div class="flex items-center gap-2">
-                    <span class="p-1.5 rounded-lg bg-purple-600 text-white text-sm">✨</span>
-                    <h2 class="text-base font-extrabold text-slate-900 dark:text-white">Smart Summary Assistant</h2>
-                </div>
-                <button onclick="closeAiSummaryModal()" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-base p-1">✕</button>
-            </div>
-
-            <!-- Mode Selector Tabs -->
-            <div class="flex items-center gap-1.5 p-1 bg-slate-100 dark:bg-slate-800 rounded-xl">
-                <button onclick="setAiSummaryMode('enhance')" id="tabSummaryEnhance" class="flex-1 py-1.5 text-xs font-bold rounded-lg bg-white dark:bg-slate-700 text-purple-600 dark:text-purple-300 shadow-2xs transition">
-                    🚀 Enhance Existing
-                </button>
-                <button onclick="setAiSummaryMode('generate')" id="tabSummaryGenerate" class="flex-1 py-1.5 text-xs font-bold rounded-lg text-slate-600 dark:text-slate-300 hover:text-slate-900 transition">
-                    ✨ Generate from Role
-                </button>
-            </div>
-
-            <!-- Live Generation Area -->
-            <div class="space-y-3">
-                <div id="aiSummaryOptions" class="space-y-2.5">
-                    <!-- Suggestions cards injected here -->
-                </div>
-            </div>
-
-            <div class="flex items-center justify-between pt-3 border-t border-slate-100 dark:border-slate-800">
-                <button onclick="generateAiSummary()" id="btnRegenSummary" class="px-3.5 py-1.5 text-xs font-bold text-purple-600 dark:text-purple-400 bg-purple-50 dark:bg-purple-950/40 hover:bg-purple-100 rounded-xl transition flex items-center gap-1.5">
-                    <span>✨</span> Refresh Suggestions
-                </button>
-                <button onclick="closeAiSummaryModal()" class="px-4 py-1.5 text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition">
-                    Cancel
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- 3. AI WORK EXPERIENCE BULLET ENHANCER MODAL -->
-    <div id="modalAiBullet" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-        <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl max-w-xl w-full p-6 space-y-4 max-h-[90vh] overflow-y-auto">
-            <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
-                <div class="flex items-center gap-2">
-                    <span class="p-1.5 rounded-lg bg-blue-600 text-white text-sm">✨</span>
-                    <div>
-                        <h2 class="text-base font-extrabold text-slate-900 dark:text-white">AI Bullet Enhancer</h2>
-                        <p class="text-[11px] text-slate-500">Google X-Y-Z Formula: Accomplished [X] as measured by [Y], by doing [Z]</p>
-                    </div>
-                </div>
-                <button onclick="closeAiBulletModal()" class="text-slate-400 hover:text-slate-600 text-base p-1">✕</button>
-            </div>
-
-            <!-- Draft Input -->
-            <div class="space-y-1.5">
-                <label class="text-xs font-bold text-slate-700 dark:text-slate-300">Your Rough Notes or Tasks:</label>
-                <textarea id="aiBulletDraftInput" rows="3" class="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl outline-none focus:ring-2 focus:ring-blue-500 text-slate-900 dark:text-slate-100" placeholder="e.g. built api for payments, led 4 devs, improved speed..."></textarea>
-            </div>
-
-            <div class="flex justify-end">
-                <button onclick="requestBulletEnhancement()" id="btnEnhanceBullets" class="px-4 py-2 text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 rounded-xl shadow-sm transition flex items-center gap-1.5">
-                    <span>✨</span> Transform to High-Impact Bullets
-                </button>
-            </div>
-
-            <!-- Enhanced Bullets Preview -->
-            <div id="aiBulletsResultsWrap" class="hidden space-y-3 pt-2">
-                <div class="flex items-center justify-between">
-                    <label class="text-xs font-bold text-slate-800 dark:text-slate-200">Generated Executive Bullets:</label>
-                    <span class="text-[10px] text-slate-400">Review & edit before applying</span>
-                </div>
-                <div id="aiBulletsContainer" class="space-y-2"></div>
-                <div id="aiBulletActionVerbs" class="flex flex-wrap gap-1 text-[10px]"></div>
-            </div>
-
-            <!-- Modal Footer -->
-            <div class="flex items-center justify-between pt-3 border-t border-slate-100 dark:border-slate-800">
-                <span class="text-[10px] text-slate-400" id="aiBulletTip"></span>
-                <div class="flex items-center gap-2">
-                    <button onclick="closeAiBulletModal()" class="px-3.5 py-1.5 text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition">
-                        Cancel
-                    </button>
-                    <button onclick="applyEnhancedBulletsToActiveWork()" id="btnApplyEnhancedBullets" class="hidden px-4 py-1.5 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-xs transition">
-                        Apply to Job Experience
-                    </button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- 4. AI SKILLS SUGGESTION MODAL -->
-    <div id="modalAiSkills" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-        <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl max-w-lg w-full p-6 space-y-4 max-h-[90vh] overflow-y-auto">
-            <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
-                <div class="flex items-center gap-2">
-                    <span class="p-1.5 rounded-lg bg-purple-600 text-white text-sm">✨</span>
-                    <div>
-                        <h2 class="text-base font-extrabold text-slate-900 dark:text-white">AI Skill Recommendations</h2>
-                        <p class="text-[11px] text-slate-500">In-demand competencies hiring managers search for</p>
-                    </div>
-                </div>
-                <button onclick="closeAiSkillsModal()" class="text-slate-400 hover:text-slate-600 text-base p-1">✕</button>
-            </div>
-
-            <div id="aiSkillsLoading" class="py-8 flex flex-col items-center justify-center space-y-2 text-center">
-                <div class="w-8 h-8 border-3 border-purple-200 border-t-purple-600 rounded-full animate-spin"></div>
-                <p class="text-xs text-slate-500">Fetching skill intelligence for your role...</p>
-            </div>
-
-            <div id="aiSkillsContainer" class="hidden space-y-4">
-                <div class="flex items-center justify-between">
-                    <span class="text-xs font-bold text-slate-700 dark:text-slate-300">Click any skill to add directly to CV:</span>
-                    <button onclick="addAllSuggestedSkills()" class="text-xs font-bold text-purple-600 dark:text-purple-400 hover:underline">
-                        + Add All Recommended
-                    </button>
-                </div>
-                <div id="aiSkillsPillsWrap" class="flex flex-wrap gap-2"></div>
-            </div>
-
-            <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex justify-end">
-                <button onclick="closeAiSkillsModal()" class="px-4 py-1.5 text-xs font-bold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 rounded-xl">
-                    Done
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- 5. HIGH-IMPACT ACTION VERBS PALETTE DRAWER -->
     <div id="drawerActionVerbs" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl max-w-xl w-full p-6 space-y-4 max-h-[85vh] overflow-y-auto">
             <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
                 <div class="flex items-center gap-2">
-                    <span class="p-1.5 rounded-lg bg-blue-600 text-white text-sm">⚡</span>
+                    <span class="p-1.5 rounded-lg bg-blue-600 text-white flex"><svg class="icon w-4 h-4" aria-hidden="true"><use href="#i-type"></use></svg></span>
                     <div>
                         <h2 class="text-base font-extrabold text-slate-900 dark:text-white">Power Action Verbs</h2>
-                        <p class="text-[11px] text-slate-500">Click any verb to copy or insert into your active description</p>
+                        <p class="text-[11px] text-slate-600 dark:text-slate-400">Click a verb to insert it into your summary or work description.</p>
                     </div>
                 </div>
-                <button onclick="closeActionVerbsDrawer()" class="text-slate-400 hover:text-slate-600 text-base p-1">✕</button>
+                <button onclick="closeActionVerbsDrawer()" class="min-h-[40px] min-w-[40px] flex items-center justify-center text-slate-500 hover:text-slate-800 dark:hover:text-slate-100 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Close action verbs" title="Close"><svg class="icon w-5 h-5" aria-hidden="true"><use href="#i-x"></use></svg></button>
             </div>
 
             <!-- Categories -->
@@ -1318,47 +1052,47 @@
                 <div>
                     <h4 class="font-bold text-blue-600 dark:text-blue-400 uppercase tracking-wider text-[10px] mb-1.5">Leadership & Strategy</h4>
                     <div class="flex flex-wrap gap-1.5">
-                        <button onclick="insertActionVerb('Spearheaded')" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-blue-50 dark:hover:bg-blue-950 font-semibold text-slate-800 dark:text-slate-200 transition">Spearheaded</button>
-                        <button onclick="insertActionVerb('Orchestrated')" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-blue-50 dark:hover:bg-blue-950 font-semibold text-slate-800 dark:text-slate-200 transition">Orchestrated</button>
-                        <button onclick="insertActionVerb('Directed')" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-blue-50 dark:hover:bg-blue-950 font-semibold text-slate-800 dark:text-slate-200 transition">Directed</button>
-                        <button onclick="insertActionVerb('Championed')" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-blue-50 dark:hover:bg-blue-950 font-semibold text-slate-800 dark:text-slate-200 transition">Championed</button>
-                        <button onclick="insertActionVerb('Cultivated')" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-blue-50 dark:hover:bg-blue-950 font-semibold text-slate-800 dark:text-slate-200 transition">Cultivated</button>
-                        <button onclick="insertActionVerb('Mentored')" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-blue-50 dark:hover:bg-blue-950 font-semibold text-slate-800 dark:text-slate-200 transition">Mentored</button>
+                        <button onclick="insertActionVerb('Spearheaded')" class="px-2.5 min-h-[40px] rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-blue-50 dark:hover:bg-blue-950 font-semibold text-slate-800 dark:text-slate-200 transition">Spearheaded</button>
+                        <button onclick="insertActionVerb('Orchestrated')" class="px-2.5 min-h-[40px] rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-blue-50 dark:hover:bg-blue-950 font-semibold text-slate-800 dark:text-slate-200 transition">Orchestrated</button>
+                        <button onclick="insertActionVerb('Directed')" class="px-2.5 min-h-[40px] rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-blue-50 dark:hover:bg-blue-950 font-semibold text-slate-800 dark:text-slate-200 transition">Directed</button>
+                        <button onclick="insertActionVerb('Championed')" class="px-2.5 min-h-[40px] rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-blue-50 dark:hover:bg-blue-950 font-semibold text-slate-800 dark:text-slate-200 transition">Championed</button>
+                        <button onclick="insertActionVerb('Cultivated')" class="px-2.5 min-h-[40px] rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-blue-50 dark:hover:bg-blue-950 font-semibold text-slate-800 dark:text-slate-200 transition">Cultivated</button>
+                        <button onclick="insertActionVerb('Mentored')" class="px-2.5 min-h-[40px] rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-blue-50 dark:hover:bg-blue-950 font-semibold text-slate-800 dark:text-slate-200 transition">Mentored</button>
                     </div>
                 </div>
 
                 <div>
                     <h4 class="font-bold text-indigo-600 dark:text-indigo-400 uppercase tracking-wider text-[10px] mb-1.5">Engineering, Design & Creation</h4>
                     <div class="flex flex-wrap gap-1.5">
-                        <button onclick="insertActionVerb('Architected')" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-indigo-950 font-semibold text-slate-800 dark:text-slate-200 transition">Architected</button>
-                        <button onclick="insertActionVerb('Engineered')" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-indigo-950 font-semibold text-slate-800 dark:text-slate-200 transition">Engineered</button>
-                        <button onclick="insertActionVerb('Built')" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-indigo-950 font-semibold text-slate-800 dark:text-slate-200 transition">Built</button>
-                        <button onclick="insertActionVerb('Designed')" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-indigo-950 font-semibold text-slate-800 dark:text-slate-200 transition">Designed</button>
-                        <button onclick="insertActionVerb('Deployed')" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-indigo-950 font-semibold text-slate-800 dark:text-slate-200 transition">Deployed</button>
-                        <button onclick="insertActionVerb('Pioneered')" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-indigo-950 font-semibold text-slate-800 dark:text-slate-200 transition">Pioneered</button>
+                        <button onclick="insertActionVerb('Architected')" class="px-2.5 min-h-[40px] rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-indigo-950 font-semibold text-slate-800 dark:text-slate-200 transition">Architected</button>
+                        <button onclick="insertActionVerb('Engineered')" class="px-2.5 min-h-[40px] rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-indigo-950 font-semibold text-slate-800 dark:text-slate-200 transition">Engineered</button>
+                        <button onclick="insertActionVerb('Built')" class="px-2.5 min-h-[40px] rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-indigo-950 font-semibold text-slate-800 dark:text-slate-200 transition">Built</button>
+                        <button onclick="insertActionVerb('Designed')" class="px-2.5 min-h-[40px] rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-indigo-950 font-semibold text-slate-800 dark:text-slate-200 transition">Designed</button>
+                        <button onclick="insertActionVerb('Deployed')" class="px-2.5 min-h-[40px] rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-indigo-950 font-semibold text-slate-800 dark:text-slate-200 transition">Deployed</button>
+                        <button onclick="insertActionVerb('Pioneered')" class="px-2.5 min-h-[40px] rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-indigo-950 font-semibold text-slate-800 dark:text-slate-200 transition">Pioneered</button>
                     </div>
                 </div>
 
                 <div>
                     <h4 class="font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider text-[10px] mb-1.5">Optimization & Performance</h4>
                     <div class="flex flex-wrap gap-1.5">
-                        <button onclick="insertActionVerb('Accelerated')" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-emerald-50 dark:hover:bg-emerald-950 font-semibold text-slate-800 dark:text-slate-200 transition">Accelerated</button>
-                        <button onclick="insertActionVerb('Optimized')" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-emerald-50 dark:hover:bg-emerald-950 font-semibold text-slate-800 dark:text-slate-200 transition">Optimized</button>
-                        <button onclick="insertActionVerb('Automated')" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-emerald-50 dark:hover:bg-emerald-950 font-semibold text-slate-800 dark:text-slate-200 transition">Automated</button>
-                        <button onclick="insertActionVerb('Streamlined')" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-emerald-50 dark:hover:bg-emerald-950 font-semibold text-slate-800 dark:text-slate-200 transition">Streamlined</button>
-                        <button onclick="insertActionVerb('Standardized')" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-emerald-50 dark:hover:bg-emerald-950 font-semibold text-slate-800 dark:text-slate-200 transition">Standardized</button>
-                        <button onclick="insertActionVerb('Enhanced')" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-emerald-50 dark:hover:bg-emerald-950 font-semibold text-slate-800 dark:text-slate-200 transition">Enhanced</button>
+                        <button onclick="insertActionVerb('Accelerated')" class="px-2.5 min-h-[40px] rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-emerald-50 dark:hover:bg-emerald-950 font-semibold text-slate-800 dark:text-slate-200 transition">Accelerated</button>
+                        <button onclick="insertActionVerb('Optimized')" class="px-2.5 min-h-[40px] rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-emerald-50 dark:hover:bg-emerald-950 font-semibold text-slate-800 dark:text-slate-200 transition">Optimized</button>
+                        <button onclick="insertActionVerb('Automated')" class="px-2.5 min-h-[40px] rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-emerald-50 dark:hover:bg-emerald-950 font-semibold text-slate-800 dark:text-slate-200 transition">Automated</button>
+                        <button onclick="insertActionVerb('Streamlined')" class="px-2.5 min-h-[40px] rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-emerald-50 dark:hover:bg-emerald-950 font-semibold text-slate-800 dark:text-slate-200 transition">Streamlined</button>
+                        <button onclick="insertActionVerb('Standardized')" class="px-2.5 min-h-[40px] rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-emerald-50 dark:hover:bg-emerald-950 font-semibold text-slate-800 dark:text-slate-200 transition">Standardized</button>
+                        <button onclick="insertActionVerb('Enhanced')" class="px-2.5 min-h-[40px] rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-emerald-50 dark:hover:bg-emerald-950 font-semibold text-slate-800 dark:text-slate-200 transition">Enhanced</button>
                     </div>
                 </div>
 
                 <div>
                     <h4 class="font-bold text-amber-600 dark:text-amber-400 uppercase tracking-wider text-[10px] mb-1.5">Business & Growth Impact</h4>
                     <div class="flex flex-wrap gap-1.5">
-                        <button onclick="insertActionVerb('Generated')" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-amber-50 dark:hover:bg-amber-950 font-semibold text-slate-800 dark:text-slate-200 transition">Generated</button>
-                        <button onclick="insertActionVerb('Boosted')" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-amber-50 dark:hover:bg-amber-950 font-semibold text-slate-800 dark:text-slate-200 transition">Boosted</button>
-                        <button onclick="insertActionVerb('Expanded')" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-amber-50 dark:hover:bg-amber-950 font-semibold text-slate-800 dark:text-slate-200 transition">Expanded</button>
-                        <button onclick="insertActionVerb('Maximized')" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-amber-50 dark:hover:bg-amber-950 font-semibold text-slate-800 dark:text-slate-200 transition">Maximized</button>
-                        <button onclick="insertActionVerb('Reduced')" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-amber-50 dark:hover:bg-amber-950 font-semibold text-slate-800 dark:text-slate-200 transition">Reduced</button>
+                        <button onclick="insertActionVerb('Generated')" class="px-2.5 min-h-[40px] rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-amber-50 dark:hover:bg-amber-950 font-semibold text-slate-800 dark:text-slate-200 transition">Generated</button>
+                        <button onclick="insertActionVerb('Boosted')" class="px-2.5 min-h-[40px] rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-amber-50 dark:hover:bg-amber-950 font-semibold text-slate-800 dark:text-slate-200 transition">Boosted</button>
+                        <button onclick="insertActionVerb('Expanded')" class="px-2.5 min-h-[40px] rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-amber-50 dark:hover:bg-amber-950 font-semibold text-slate-800 dark:text-slate-200 transition">Expanded</button>
+                        <button onclick="insertActionVerb('Maximized')" class="px-2.5 min-h-[40px] rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-amber-50 dark:hover:bg-amber-950 font-semibold text-slate-800 dark:text-slate-200 transition">Maximized</button>
+                        <button onclick="insertActionVerb('Reduced')" class="px-2.5 min-h-[40px] rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-amber-50 dark:hover:bg-amber-950 font-semibold text-slate-800 dark:text-slate-200 transition">Reduced</button>
                     </div>
                 </div>
             </div>
@@ -1367,8 +1101,9 @@
 
     <!-- Notification Toast -->
     <div id="cvToast" class="fixed bottom-6 right-6 z-50 transform translate-y-12 opacity-0 pointer-events-none transition-all duration-300 flex items-center gap-2.5 px-4 py-2.5 rounded-2xl bg-slate-900 text-white text-xs font-bold shadow-2xl border border-slate-800">
-        <span id="cvToastIcon">✅</span>
+        <span id="cvToastIcon" class="flex"><svg class="icon w-4 h-4" aria-hidden="true"><use href="#i-check"></use></svg></span>
         <span id="cvToastMsg">Action completed</span>
     </div>
+    <script src="src/app.js"></script>
 </body>
 </html>

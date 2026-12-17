@@ -1,35 +1,37 @@
-# FAST CV — Professional CV Builder
+# FAST CV - Professional CV Builder
 
 Build your CV in a minute by just adding your information.
 
-🔗 **Live demo:** https://mdistiakislam.github.io/Fast-Cv/
+**Live demo:** https://fastcv.pro.bd/
 
 ## What it is
 
-Fast, modern, and ATS-friendly professional CV builder with real-time A4 preview. Design a single-page A4 resume in minutes with live preview, multiple executive templates, rich typography, and export to PDF, PNG or JPG.
+A free single-page A4 CV builder with a live preview. There is no sign-up and no account. Your CV data is saved only in your own browser (localStorage), and you can export a backup file and import it again any time.
 
 ## Features
 
-- **Real-time A4 preview** — see your CV update as you type
-- **Multiple layouts** — executive templates with rich typography
-- **AI resume analysis** — Google Gemini AI checks and improves your resume
-- **Bullet enhancer** — stronger bullet points, with margin presets and bullet styles
-- **QR contact code** — a scannable QR code with your contact details on the CV
-- **Reliable export** — download as PDF, PNG or JPG
+- **Live A4 preview** - see your CV update as you type, on mobile and desktop
+- **Three layouts** - Modern Sidebar, Executive Header and Minimalist ATS
+- **Themes, colors and fonts** - preset themes, custom colors, margin and bullet styles, date formats, and Bengali fonts (Hind Siliguri, Noto Sans Bengali)
+- **CV strength checklist** - a simple completeness score so nothing important is missed
+- **Photo and QR code** - profile photo with shape options, plus a scannable QR contact code
+- **Action verbs list** - ready words for strong work descriptions
+- **Download and print** - Print / Save as PDF with selectable text for job portals, or PDF, PNG and JPG images
+- **Backup file** - export and import your CV data as JSON, no account needed
+- **Dark mode** - light and dark theme toggle
 
 ## Tech
 
-- HTML, CSS, JavaScript
-- Google Gemini AI (resume analysis)
-- Express server
+- HTML, CSS (Tailwind) and JavaScript, fully static, no server needed
+- jsPDF and html2canvas for PDF and image export, qrcodejs for the QR code
 
 ## Developed by
 
-**Md. Istiak Islam** — Rajshahi, Bangladesh
+**Md. Istiak Islam** - Rajshahi, Bangladesh
 
 ---
 
-## 📜 FAST CV Terms of Use
+## FAST CV Terms of Use
 
 Before using this code, you must comply with the following rules:
 
