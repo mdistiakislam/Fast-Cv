@@ -2,7 +2,7 @@
 <html lang="en" class="h-full">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
     <title>FAST CV - Professional CV Builder</title>
     <meta name="description" content="FAST CV is a free single-page A4 CV builder with live preview. Pick a layout, theme and font, then download or print your CV. No sign-up, your data stays in your browser.">
     <meta name="keywords" content="cv builder, resume maker, online cv maker, a4 cv, cv maker bangladesh, professional resume, pdf cv download">
@@ -108,15 +108,15 @@
         }
 
         /* Margin Presets for A4 CV Layouts */
-        .cv-margin-compact #cvSidebar { padding: 1.1rem !important; }
-        .cv-margin-compact .w-\[66\%\] { padding: 1.25rem !important; }
+        .cv-margin-compact #cvSidebar { padding: 1rem !important; }
+        .cv-margin-compact .w-\[66\%\] { padding: 1.15rem !important; }
         .cv-margin-compact #layout-executive-header { padding: 1.4rem !important; }
         .cv-margin-compact #layout-minimal-ats { padding: 1.5rem !important; }
         
-        .cv-margin-standard #cvSidebar { padding: 1.75rem !important; }
-        .cv-margin-standard .w-\[66\%\] { padding: 2rem !important; }
-        .cv-margin-standard #layout-executive-header { padding: 2.25rem !important; }
-        .cv-margin-standard #layout-minimal-ats { padding: 2.5rem !important; }
+        .cv-margin-standard #cvSidebar { padding: 1.5rem !important; }
+        .cv-margin-standard .w-\[66\%\] { padding: 1.7rem !important; }
+        .cv-margin-standard #layout-executive-header { padding: 2rem !important; }
+        .cv-margin-standard #layout-minimal-ats { padding: 2.2rem !important; }
         
         .cv-margin-relaxed #cvSidebar { padding: 2.25rem !important; }
         .cv-margin-relaxed .w-\[66\%\] { padding: 2.5rem !important; }
@@ -153,6 +153,90 @@
         /* Dropdown transition */
         .dropdown-menu {
             transition: opacity 0.15s ease, transform 0.15s ease;
+        }
+
+
+        /* Compact design update: editor cards + CV sections */
+        :root { --cv-accent: #2563eb; }
+        .editor-card { position: relative; transition: border-color .18s ease, box-shadow .18s ease; }
+        .editor-card:hover { border-color: #cbd5e1; box-shadow: 0 6px 18px -10px rgba(15,23,42,.18); }
+        .dark .editor-card:hover { border-color: #334155; }
+        .editor-card:focus-within { border-color: #93c5fd; box-shadow: 0 0 0 3px rgba(59,130,246,.14), 0 8px 20px -12px rgba(15,23,42,.22); }
+        .dark .editor-card:focus-within { border-color: #1d4ed8; }
+        .editor-num { display: inline-flex; align-items: center; justify-content: center; min-width: 1.65rem; height: 1.65rem; padding: 0 .3rem; border-radius: .55rem; background: linear-gradient(135deg,#2563eb,#4f46e5); color: #fff; font-size: 11px; font-weight: 900; letter-spacing: .04em; box-shadow: 0 3px 8px -3px rgba(37,99,235,.55); }
+        .editor-head-icon { display: inline-flex; align-items: center; justify-content: center; width: 1.65rem; height: 1.65rem; border-radius: .55rem; background: #eff6ff; color: #2563eb; }
+        .dark .editor-head-icon { background: rgba(30,58,138,.45); color: #93c5fd; }
+        #editorPane input[type="text"], #editorPane input[type="email"], #editorPane input[type="tel"], #editorPane input[type="number"], #editorPane input[type="url"], #editorPane select { min-height: 40px; }
+        #editorPane textarea { line-height: 1.45; }
+        .entry-box { transition: border-color .15s ease, box-shadow .15s ease; }
+        .entry-box:hover { border-color: #cbd5e1; }
+        .dark .entry-box:hover { border-color: #475569; }
+        .entry-box:focus-within { border-color: #93c5fd; box-shadow: 0 0 0 3px rgba(59,130,246,.12); }
+        .cv-sec-head { display: flex; align-items: center; gap: .5rem; margin-bottom: .55rem; }
+        .cv-sec-head::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, #cbd5e1, transparent); }
+        .cv-sec-bar { width: 4px; height: 14px; border-radius: 9999px; background: var(--cv-accent); flex-shrink: 0; }
+        .cv-side-head { position: relative; font-size: 10.5px; font-weight: 900; text-transform: uppercase; letter-spacing: .14em; padding-bottom: .4rem; margin-bottom: .55rem; border-bottom: 1px solid rgba(255,255,255,.18); }
+        .cv-side-head::after { content: ""; position: absolute; left: 0; bottom: -1px; width: 26px; height: 2px; border-radius: 9999px; background: var(--cv-accent); filter: brightness(1.5); }
+        .cv-exec-head { display: flex; align-items: center; gap: .45rem; font-size: 11px; font-weight: 900; text-transform: uppercase; letter-spacing: .12em; color: #0f172a; padding-bottom: .35rem; margin-bottom: .6rem; border-bottom: 1px solid #e2e8f0; }
+        .cv-exec-head::before { content: ""; width: 4px; height: 13px; border-radius: 9999px; background: var(--cv-accent); flex-shrink: 0; }
+        .cv-ats-head { font-size: 11px; font-weight: 900; text-transform: uppercase; letter-spacing: .12em; color: #0f172a; border-bottom: 1.5px solid #334155; padding-bottom: .3rem; margin-bottom: .55rem; }
+        .cv-accent-text { color: var(--cv-accent); }
+        .cv-date-pill { display: block; flex-shrink: 0; line-height: 1.3; font-size: 9px; font-weight: 800; letter-spacing: .04em; color: #475569; text-transform: uppercase; white-space: nowrap; }
+        .cv-entry { break-inside: avoid; }
+        .bullet-list-container { margin: .15rem 0 0; }
+        .cv-bar { height: 5px; }
+        @media (max-width: 430px) {
+            header button { min-width: 38px !important; }
+            #savedIndicator { padding-left: .45rem; padding-right: .45rem; }
+        }
+        @media (max-width: 400px) {
+            header > div { gap: .3rem !important; padding-left: .5rem; padding-right: .5rem; }
+            header button { min-width: 36px !important; padding-left: .4rem; padding-right: .4rem; }
+            #savedIndicator { font-size: 10px; padding-left: .4rem; padding-right: .4rem; gap: .3rem; }
+            header .text-base { font-size: 15px; }
+            header > div > div:first-child > div:first-child { width: 2rem; height: 2rem; }
+        }
+
+
+        /* Mobile-friendly pass */
+        html { -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; }
+        body { min-height: 100dvh; }
+        button, a, [role="button"] { touch-action: manipulation; }
+        button { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+        #fastcv-toast { bottom: calc(1rem + env(safe-area-inset-bottom, 0px)) !important; }
+        footer > div { padding-bottom: calc(.9rem + env(safe-area-inset-bottom, 0px)) !important; }
+        main { padding-bottom: calc(1rem + env(safe-area-inset-bottom, 0px)); }
+        #editorPane input, #editorPane textarea, #editorPane select { scroll-margin-top: 150px; }
+        .editor-card { scroll-margin-top: 140px; }
+        @media (hover: none) {
+            button:hover { transform: none !important; }
+            button:active { transform: scale(.97); }
+        }
+        @media (max-width: 1023px) {
+            #mobileTabBar { position: sticky; top: 64px; z-index: 40; padding: .45rem 0; background: rgba(248,250,252,.94); backdrop-filter: blur(8px); }
+            .dark #mobileTabBar { background: rgba(2,6,23,.94); }
+            #mobileTabBar button { min-height: 48px; font-size: 13px; }
+        }
+        @media (max-width: 767px) {
+            .settings-controls { display: grid !important; grid-template-columns: 1fr 1fr; gap: .65rem .6rem; }
+            .setting-item { flex-direction: column; align-items: stretch !important; gap: .25rem; min-width: 0; }
+            .setting-item > span { font-size: 10px; }
+            .setting-item select { width: 100%; min-height: 44px; padding-left: .55rem; padding-right: 1.35rem; }
+            .setting-theme { grid-column: span 2; }
+            .setting-theme #themeDots { flex-wrap: wrap; gap: .45rem; }
+            #btnCustomColors { min-height: 44px; justify-content: center; }
+            .settings-format { width: 100%; }
+            #customColorBar { padding: .85rem; }
+            #customColorBar > div { gap: .8rem 1.1rem; }
+            .editor-card-head { flex-wrap: wrap; gap: .5rem; }
+            .editor-card-head button { min-height: 44px; }
+            #eduList .grid-cols-3 { grid-template-columns: 1fr 1fr; }
+            #previewPane .cv-preview-viewport { min-height: 0; padding: .5rem; overscroll-behavior: contain; }
+            #previewPane button { min-height: 44px; min-width: 44px; }
+            #exportMenu { width: min(18rem, calc(100vw - 1rem)); }
+            #exportMenu button { min-height: 48px; }
+            #drawerActionVerbs { padding: calc(.75rem + env(safe-area-inset-top, 0px)) .75rem calc(.75rem + env(safe-area-inset-bottom, 0px)); }
+            #drawerActionVerbs > div { max-height: 86dvh; padding: 1rem; border-radius: 1.25rem; }
         }
 
         /* Print styles */
@@ -316,24 +400,26 @@
     </header>
 
     <!-- Main Studio Workspace -->
-    <main class="flex-1 max-w-[1600px] w-full mx-auto p-3 sm:p-6 lg:p-8 flex flex-col gap-6">
+    <main class="flex-1 max-w-[1600px] w-full mx-auto p-3 sm:p-5 lg:p-6 flex flex-col gap-4">
         
-        <!-- Controls & Customization Bar (Layout, Themes, Fonts, Custom Colors) -->
-        <div class="no-print flex flex-wrap items-center justify-between gap-4 bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
-            
-            <!-- Mobile View Switcher -->
-            <div class="flex items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl lg:hidden w-full sm:w-auto">
-                <button onclick="setViewMode('editor')" id="tabBtnEditor" class="flex-1 sm:flex-none px-4 min-h-[44px] rounded-lg text-xs font-bold bg-white dark:bg-slate-700 text-blue-600 dark:text-blue-400 shadow-sm transition flex items-center justify-center gap-1.5"><svg class="icon w-4 h-4" aria-hidden="true"><use href="#i-pencil"></use></svg> Form Editor
+        <!-- Mobile View Switcher (sticky) -->
+        <div id="mobileTabBar" class="no-print lg:hidden">
+            <div class="flex items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl shadow-sm border border-slate-200/70 dark:border-slate-700/60">
+                <button onclick="setViewMode('editor')" id="tabBtnEditor" class="flex-1 px-4 min-h-[48px] rounded-lg text-[13px] font-bold bg-white dark:bg-slate-700 text-blue-600 dark:text-blue-400 shadow-sm transition flex items-center justify-center gap-1.5"><svg class="icon w-4 h-4" aria-hidden="true"><use href="#i-pencil"></use></svg> Form Editor
                 </button>
-                <button onclick="setViewMode('preview')" id="tabBtnPreview" class="flex-1 sm:flex-none px-4 min-h-[44px] rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 transition flex items-center justify-center gap-1.5"><svg class="icon w-4 h-4" aria-hidden="true"><use href="#i-eye"></use></svg> Live Preview
+                <button onclick="setViewMode('preview')" id="tabBtnPreview" class="flex-1 px-4 min-h-[48px] rounded-lg text-[13px] font-bold text-slate-600 dark:text-slate-300 transition flex items-center justify-center gap-1.5"><svg class="icon w-4 h-4" aria-hidden="true"><use href="#i-eye"></use></svg> Live Preview
                 </button>
             </div>
+        </div>
 
+        <!-- Controls & Customization Bar (Layout, Themes, Fonts, Custom Colors) -->
+        <div class="no-print editor-card flex flex-wrap items-center justify-between gap-3 bg-white dark:bg-slate-900 p-3 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+            
             <!-- Layout & Palette Switchers -->
-            <div class="flex flex-wrap items-center gap-3 w-full lg:w-auto justify-between lg:justify-start">
+            <div class="settings-controls flex flex-wrap items-center gap-3 w-full lg:w-auto justify-between lg:justify-start">
                 
                 <!-- Layout Template Dropdown -->
-                <div class="flex items-center gap-2">
+                <div class="setting-item flex items-center gap-2">
                     <span class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Layout:</span>
                     <select id="selectLayout" onchange="changeLayout(this.value)" class="text-xs font-semibold bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 min-h-[40px] text-slate-800 dark:text-slate-200 outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer">
                         <option value="modern-sidebar">Modern Sidebar</option>
@@ -343,7 +429,7 @@
                 </div>
 
                 <!-- Font Style Picker -->
-                <div class="flex items-center gap-2">
+                <div class="setting-item flex items-center gap-2">
                     <span class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Font:</span>
                     <select id="selectFont" onchange="changeFont(this.value)" class="text-xs font-semibold bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 min-h-[40px] text-slate-800 dark:text-slate-200 outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer">
                         <option value="'Plus Jakarta Sans', 'Hind Siliguri', 'Noto Sans Bengali', sans-serif">Plus Jakarta Sans</option>
@@ -364,17 +450,17 @@
                 </div>
 
                 <!-- PDF Margin Presets Selector (NEW) -->
-                <div class="flex items-center gap-2">
+                <div class="setting-item flex items-center gap-2">
                     <span class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Margin:</span>
                     <select id="selectMarginPreset" onchange="changeMarginPreset(this.value)" class="text-xs font-semibold bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 min-h-[40px] text-slate-800 dark:text-slate-200 outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer" title="Adjust page padding and content density">
-                        <option value="compact">Compact (8mm - Max Density)</option>
-                        <option value="standard" selected>Standard (14mm - Balanced)</option>
-                        <option value="relaxed">Relaxed (20mm - Spacious)</option>
+                        <option value="compact">Compact (8mm)</option>
+                        <option value="standard" selected>Standard (14mm)</option>
+                        <option value="relaxed">Relaxed (20mm)</option>
                     </select>
                 </div>
 
                 <!-- Bullet Point Style Selector (NEW) -->
-                <div class="flex items-center gap-2">
+                <div class="setting-item flex items-center gap-2">
                     <span class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Bullets:</span>
                     <select id="selectBulletStyle" onchange="changeBulletStyle(this.value)" class="text-xs font-semibold bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 min-h-[40px] text-slate-800 dark:text-slate-200 outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer" title="Choose bullet icon style for work experience and projects">
                         <option value="disc" selected>• Classic Dot</option>
@@ -388,7 +474,7 @@
                 </div>
 
                 <!-- Date Formatting Selector (NEW) -->
-                <div class="flex items-center gap-2">
+                <div class="setting-item flex items-center gap-2">
                     <span class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Date:</span>
                     <select id="selectDateFormat" onchange="changeDateFormat(this.value)" class="text-xs font-semibold bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 min-h-[40px] text-slate-800 dark:text-slate-200 outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer" title="Standardize date display format on CV">
                         <option value="mon-yyyy" selected>Mon YYYY</option>
@@ -403,7 +489,7 @@
                 </div>
 
                 <!-- Color Theme Presets -->
-                <div class="flex items-center gap-2">
+                <div class="setting-item setting-theme flex items-center gap-2">
                     <span class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Theme:</span>
                     <div class="flex items-center gap-1.5" id="themeDots">
                         <button onclick="applyPresetTheme('sapphire')" class="w-10 h-10 rounded-full bg-[#1e293b] border-2 border-blue-500 hover:scale-110 transition shadow-xs" title="Sapphire Navy" aria-label="Theme: Sapphire Navy"></button>
@@ -421,7 +507,7 @@
                 </button>
             </div>
 
-            <div class="flex items-center gap-2 text-xs font-semibold text-slate-500 dark:text-slate-400">
+            <div class="settings-format flex items-center gap-2 text-xs font-semibold text-slate-500 dark:text-slate-400">
                 <span class="flex items-center gap-1.5"><svg class="icon w-4 h-4" aria-hidden="true"><use href="#i-file"></use></svg> Format: <strong class="text-slate-800 dark:text-slate-200">A4 Single Page</strong></span>
             </div>
         </div>
@@ -449,13 +535,13 @@
         </div>
 
         <!-- 2-Column Responsive Workspace Grid -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 items-start">
             
             <!-- LEFT COLUMN: FORM CONTROLS & SECTIONS -->
-            <div id="editorPane" class="no-print lg:col-span-5 space-y-6 min-w-0">
+            <div id="editorPane" class="no-print lg:col-span-5 space-y-4 min-w-0">
                 
                 <!-- DYNAMIC CV PROGRESS & PAGE FIT INDICATOR CARD -->
-                <div class="bg-gradient-to-r from-blue-900/10 via-indigo-900/5 to-slate-900/10 dark:from-blue-950/40 dark:via-indigo-950/20 dark:to-slate-900/40 bg-white dark:bg-slate-900 rounded-2xl p-5 border border-blue-200/80 dark:border-blue-900/40 shadow-sm space-y-3.5">
+                <div class="bg-gradient-to-r from-blue-900/10 via-indigo-900/5 to-slate-900/10 dark:from-blue-950/40 dark:via-indigo-950/20 dark:to-slate-900/40 bg-white dark:bg-slate-900 editor-card rounded-2xl p-4 border border-blue-200/80 dark:border-blue-900/40 shadow-sm space-y-3">
                     <div class="flex items-center justify-between">
                         <div class="flex items-center gap-2.5">
                             <span class="p-2 rounded-xl bg-blue-600 text-white shadow-xs flex"><svg class="icon w-5 h-5" aria-hidden="true"><use href="#i-gauge"></use></svg></span>
@@ -521,17 +607,17 @@
                 </div>
                 
                 <!-- Section 1: Personal Details, Photo, QR Code & Social Media Links -->
-                <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
-                    <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
+                <div class="editor-card bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3.5">
+                    <div class="editor-card-head flex items-center justify-between pb-2.5 border-b border-slate-100 dark:border-slate-800">
                         <div class="flex items-center gap-2">
-                            <span class="text-blue-600 dark:text-blue-400 font-black text-sm">01</span>
-                            <h3 class="font-bold text-sm text-slate-800 dark:text-slate-100">Personal Information & Links</h3>
+                            <span class="editor-num">01</span>
+                            <span class="editor-head-icon"><svg class="icon w-3.5 h-3.5" aria-hidden="true"><use href="#i-pencil"></use></svg></span><h3 class="font-bold text-sm tracking-tight text-slate-800 dark:text-slate-100">Personal Information & Links</h3>
                         </div>
                         <span class="text-[11px] text-slate-400 font-medium">Core Details</span>
                     </div>
 
                     <!-- Profile Photo Settings -->
-                    <div class="p-3.5 bg-slate-50 dark:bg-slate-800/60 rounded-xl border border-slate-200 dark:border-slate-700/60 space-y-3">
+                    <div class="p-3 bg-slate-50 dark:bg-slate-800/60 rounded-xl border border-slate-200 dark:border-slate-700/60 space-y-3">
                         <div class="flex items-center justify-between">
                             <label class="text-xs font-bold text-slate-700 dark:text-slate-300">Profile Photo</label>
                             <label class="text-[11px] font-semibold text-blue-600 dark:text-blue-400 hover:underline cursor-pointer flex items-center gap-1">
@@ -558,7 +644,7 @@
                     </div>
 
                     <!-- QR CONTACT CODE SETTINGS (NEW) -->
-                    <div class="p-3.5 bg-slate-50 dark:bg-slate-800/60 rounded-xl border border-slate-200 dark:border-slate-700/60 space-y-3">
+                    <div class="p-3 bg-slate-50 dark:bg-slate-800/60 rounded-xl border border-slate-200 dark:border-slate-700/60 space-y-3">
                         <div class="flex items-center justify-between">
                             <label class="text-xs font-bold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
                                 <span class="inline-flex text-blue-600 dark:text-blue-400"><svg class="icon w-4 h-4" aria-hidden="true"><use href="#i-qr"></use></svg></span> QR Contact Code
@@ -580,7 +666,7 @@
                             </div>
                             <div id="qrCustomInputWrap" class="hidden">
                                 <label class="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1 block">Custom URL / Text</label>
-                                <input type="text" id="inQrCustom" placeholder="https://yourlink.com" class="w-full px-2.5 py-1.5 text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg outline-none text-slate-900 dark:text-slate-100" oninput="scheduleSync()">
+                                <input type="url" inputmode="url" autocapitalize="none" id="inQrCustom" placeholder="https://yourlink.com" class="w-full px-2.5 py-1.5 text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg outline-none text-slate-900 dark:text-slate-100" oninput="scheduleSync()">
                             </div>
                         </div>
                     </div>
@@ -589,7 +675,7 @@
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
                             <label class="text-[11px] font-bold text-slate-600 dark:text-slate-400 mb-1 block">Full Name</label>
-                            <input type="text" id="inName" placeholder="e.g. Istiak Islam" class="w-full px-3 py-2 text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg outline-none focus:ring-2 focus:ring-blue-500 text-slate-900 dark:text-slate-100" oninput="sync()">
+                            <input type="text" autocomplete="name" id="inName" placeholder="e.g. Istiak Islam" class="w-full px-3 py-2 text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg outline-none focus:ring-2 focus:ring-blue-500 text-slate-900 dark:text-slate-100" oninput="sync()">
                         </div>
                         <div>
                             <label class="text-[11px] font-bold text-slate-600 dark:text-slate-400 mb-1 block">Job Title</label>
@@ -600,11 +686,11 @@
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                         <div>
                             <label class="text-[11px] font-bold text-slate-600 dark:text-slate-400 mb-1 block">Email</label>
-                            <input type="email" id="inEmail" placeholder="istiak@example.com" class="w-full px-3 py-2 text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg outline-none focus:ring-2 focus:ring-blue-500 text-slate-900 dark:text-slate-100" oninput="sync()">
+                            <input type="email" inputmode="email" autocomplete="email" autocapitalize="none" id="inEmail" placeholder="istiak@example.com" class="w-full px-3 py-2 text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg outline-none focus:ring-2 focus:ring-blue-500 text-slate-900 dark:text-slate-100" oninput="sync()">
                         </div>
                         <div>
                             <label class="text-[11px] font-bold text-slate-600 dark:text-slate-400 mb-1 block">Phone</label>
-                            <input type="text" id="inPhone" placeholder="+880 1700-000000" class="w-full px-3 py-2 text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg outline-none focus:ring-2 focus:ring-blue-500 text-slate-900 dark:text-slate-100" oninput="sync()">
+                            <input type="tel" inputmode="tel" autocomplete="tel" id="inPhone" placeholder="+880 1700-000000" class="w-full px-3 py-2 text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg outline-none focus:ring-2 focus:ring-blue-500 text-slate-900 dark:text-slate-100" oninput="sync()">
                         </div>
                         <div>
                             <label class="text-[11px] font-bold text-slate-600 dark:text-slate-400 mb-1 block">Location</label>
@@ -637,11 +723,11 @@
                 </div>
 
                 <!-- Section 2: Work Experience -->
-                <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
-                    <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
+                <div class="editor-card bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3.5">
+                    <div class="editor-card-head flex items-center justify-between pb-2.5 border-b border-slate-100 dark:border-slate-800">
                         <div class="flex items-center gap-2">
-                            <span class="text-blue-600 dark:text-blue-400 font-black text-sm">02</span>
-                            <h3 class="font-bold text-sm text-slate-800 dark:text-slate-100">Work Experience</h3>
+                            <span class="editor-num">02</span>
+                            <span class="editor-head-icon"><svg class="icon w-3.5 h-3.5" aria-hidden="true"><use href="#i-chart"></use></svg></span><h3 class="font-bold text-sm tracking-tight text-slate-800 dark:text-slate-100">Work Experience</h3>
                         </div>
                         <div class="flex items-center gap-2">
                             <button type="button" onclick="autoFormatAllInputDates()" class="text-[11px] font-semibold text-slate-600 hover:text-blue-600 dark:text-slate-300 px-2.5 min-h-[40px] rounded-lg border border-slate-200 dark:border-slate-700 transition flex items-center gap-1" title="Auto-format all job dates to the selected preset">
@@ -656,11 +742,11 @@
                 </div>
 
                 <!-- Section 3: Educational Background -->
-                <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
-                    <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
+                <div class="editor-card bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3.5">
+                    <div class="editor-card-head flex items-center justify-between pb-2.5 border-b border-slate-100 dark:border-slate-800">
                         <div class="flex items-center gap-2">
-                            <span class="text-blue-600 dark:text-blue-400 font-black text-sm">03</span>
-                            <h3 class="font-bold text-sm text-slate-800 dark:text-slate-100">Education</h3>
+                            <span class="editor-num">03</span>
+                            <span class="editor-head-icon"><svg class="icon w-3.5 h-3.5" aria-hidden="true"><use href="#i-file"></use></svg></span><h3 class="font-bold text-sm tracking-tight text-slate-800 dark:text-slate-100">Education</h3>
                         </div>
                         <button onclick="addEdu()" class="px-3 min-h-[40px] text-xs font-bold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/30 hover:bg-blue-100 rounded-lg transition">
                             + Add Degree
@@ -670,11 +756,11 @@
                 </div>
 
                 <!-- Section 4: Key Projects & Highlights -->
-                <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
-                    <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
+                <div class="editor-card bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3.5">
+                    <div class="editor-card-head flex items-center justify-between pb-2.5 border-b border-slate-100 dark:border-slate-800">
                         <div class="flex items-center gap-2">
-                            <span class="text-blue-600 dark:text-blue-400 font-black text-sm">04</span>
-                            <h3 class="font-bold text-sm text-slate-800 dark:text-slate-100">Projects & Achievements</h3>
+                            <span class="editor-num">04</span>
+                            <span class="editor-head-icon"><svg class="icon w-3.5 h-3.5" aria-hidden="true"><use href="#i-bolt"></use></svg></span><h3 class="font-bold text-sm tracking-tight text-slate-800 dark:text-slate-100">Projects & Achievements</h3>
                         </div>
                         <button onclick="addProject()" class="px-3 min-h-[40px] text-xs font-bold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/30 hover:bg-blue-100 rounded-lg transition">
                             + Add Project
@@ -686,11 +772,11 @@
                 <!-- Section 5: Skills & Languages -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-stretch">
                     <!-- Skills -->
-                    <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
-                        <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
+                    <div class="editor-card bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3.5">
+                        <div class="editor-card-head flex items-center justify-between pb-2.5 border-b border-slate-100 dark:border-slate-800">
                             <div class="flex items-center gap-2">
-                                <span class="text-blue-600 dark:text-blue-400 font-black text-sm">05</span>
-                                <h3 class="font-bold text-sm text-slate-800 dark:text-slate-100">Core Skills</h3>
+                                <span class="editor-num">05</span>
+                                <span class="editor-head-icon"><svg class="icon w-3.5 h-3.5" aria-hidden="true"><use href="#i-gauge"></use></svg></span><h3 class="font-bold text-sm tracking-tight text-slate-800 dark:text-slate-100">Core Skills</h3>
                             </div>
                             <div class="flex items-center gap-1.5">
                                 <button onclick="addSkill()" class="px-3 min-h-[40px] text-xs font-bold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/30 hover:bg-blue-100 rounded-lg transition">
@@ -702,11 +788,11 @@
                     </div>
 
                     <!-- Languages -->
-                    <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
-                        <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
+                    <div class="editor-card bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3.5">
+                        <div class="editor-card-head flex items-center justify-between pb-2.5 border-b border-slate-100 dark:border-slate-800">
                             <div class="flex items-center gap-2">
-                                <span class="text-blue-600 dark:text-blue-400 font-black text-sm">06</span>
-                                <h3 class="font-bold text-sm text-slate-800 dark:text-slate-100">Languages</h3>
+                                <span class="editor-num">06</span>
+                                <span class="editor-head-icon"><svg class="icon w-3.5 h-3.5" aria-hidden="true"><use href="#i-type"></use></svg></span><h3 class="font-bold text-sm tracking-tight text-slate-800 dark:text-slate-100">Languages</h3>
                             </div>
                             <button onclick="addLang()" class="px-3 min-h-[40px] text-xs font-bold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/30 hover:bg-blue-100 rounded-lg transition">
                                 + Add
@@ -717,11 +803,11 @@
                 </div>
 
                 <!-- Section 6: References & Declarations -->
-                <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
-                    <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
+                <div class="editor-card bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3.5">
+                    <div class="editor-card-head flex items-center justify-between pb-2.5 border-b border-slate-100 dark:border-slate-800">
                         <div class="flex items-center gap-2">
-                            <span class="text-blue-600 dark:text-blue-400 font-black text-sm">07</span>
-                            <h3 class="font-bold text-sm text-slate-800 dark:text-slate-100">References & Verification</h3>
+                            <span class="editor-num">07</span>
+                            <span class="editor-head-icon"><svg class="icon w-3.5 h-3.5" aria-hidden="true"><use href="#i-check"></use></svg></span><h3 class="font-bold text-sm tracking-tight text-slate-800 dark:text-slate-100">References & Verification</h3>
                         </div>
                         <button onclick="addRef()" class="px-3 min-h-[40px] text-xs font-bold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/30 hover:bg-blue-100 rounded-lg transition">
                             + Add Reference
@@ -745,7 +831,7 @@
 
             <!-- RIGHT COLUMN: INTERACTIVE A4 LIVE PREVIEW -->
             <div id="previewPane" class="lg:col-span-7 lg:sticky lg:top-[76px] min-w-0">
-                <div class="bg-white dark:bg-slate-900 rounded-3xl p-4 border border-slate-200 dark:border-slate-800 shadow-xl space-y-4">
+                <div class="editor-card bg-white dark:bg-slate-900 rounded-2xl p-3 border border-slate-200 dark:border-slate-800 shadow-xl space-y-3">
                     
                     <!-- Preview Toolbar (Zoom, Fit, Page Status) -->
                     <div class="no-print flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
@@ -778,16 +864,16 @@
                                 <div id="layout-modern-sidebar" class="w-full h-full flex">
                                     <!-- Sidebar Left Column -->
                                     <div id="cvSidebar" class="w-[34%] bg-[#1e293b] text-white p-7 flex flex-col justify-between box-border">
-                                        <div class="space-y-6">
+                                        <div class="space-y-5">
                                             <!-- Profile Avatar Container -->
-                                            <div id="cvPhotoContainer" class="w-28 h-28 mx-auto bg-white/10 rounded-2xl overflow-hidden border-2 border-white/40 shadow-md shape-rounded transition-all">
+                                            <div id="cvPhotoContainer" class="w-24 h-24 mx-auto bg-white/10 rounded-2xl overflow-hidden border-2 border-white/40 shadow-md shape-rounded transition-all">
                                                 <img id="outPhoto" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='%2394a3b8' viewBox='0 0 24 24'%3E%3Cpath d='M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z'/%3E%3C/svg%3E" class="w-full h-full object-cover" alt="Profile">
                                             </div>
 
                                             <!-- Contact Details -->
                                             <div>
-                                                <h4 class="text-[11px] font-black uppercase tracking-wider pb-1.5 mb-2.5 border-b border-white/20">Contact</h4>
-                                                <div class="space-y-2 text-[10px] leading-relaxed opacity-95">
+                                                <h4 class="cv-side-head">Contact</h4>
+                                                <div class="space-y-1.5 text-[10px] leading-snug opacity-95">
                                                     <div class="flex items-center gap-2">
                                                         <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>
                                                         <span id="outEmail" class="break-all font-medium">istiak@example.com</span>
@@ -805,31 +891,31 @@
 
                                             <!-- Social Profiles in Sidebar -->
                                             <div id="sidebarSocialWrap" class="hidden">
-                                                <h4 class="text-[11px] font-black uppercase tracking-wider pb-1.5 mb-2.5 border-b border-white/20">Social & Web</h4>
-                                                <div id="outSocialSidebar" class="space-y-2 text-[10px] opacity-95"></div>
+                                                <h4 class="cv-side-head">Social & Web</h4>
+                                                <div id="outSocialSidebar" class="space-y-1.5 text-[10px] opacity-95"></div>
                                             </div>
 
                                             <!-- Skills Section -->
                                             <div>
-                                                <h4 class="text-[11px] font-black uppercase tracking-wider pb-1.5 mb-2.5 border-b border-white/20">Expertise</h4>
-                                                <div id="outSkills" class="space-y-2"></div>
+                                                <h4 class="cv-side-head">Expertise</h4>
+                                                <div id="outSkills" class="space-y-1.5"></div>
                                             </div>
 
                                             <!-- Languages Section -->
                                             <div>
-                                                <h4 class="text-[11px] font-black uppercase tracking-wider pb-1.5 mb-2.5 border-b border-white/20">Languages</h4>
-                                                <div id="outLangs" class="space-y-2"></div>
+                                                <h4 class="cv-side-head">Languages</h4>
+                                                <div id="outLangs" class="space-y-1.5"></div>
                                             </div>
                                         </div>
 
                                         <!-- References in Sidebar (if added) -->
-                                        <div id="sidebarRefBox" class="hidden pt-4 border-t border-white/20">
-                                            <h4 class="text-[11px] font-black uppercase tracking-wider mb-2">References</h4>
+                                        <div id="sidebarRefBox" class="hidden pt-3 border-t border-white/20">
+                                            <h4 class="cv-side-head">References</h4>
                                             <div id="outRefsSidebar" class="space-y-2 text-[9px]"></div>
                                         </div>
 
                                         <!-- QR Contact Code in Modern Sidebar -->
-                                        <div id="sidebarQrBox" class="pt-3 border-t border-white/20 flex items-center gap-2.5">
+                                        <div id="sidebarQrBox" class="pt-2.5 border-t border-white/20 flex items-center gap-2.5">
                                             <div id="outQrSidebar" class="p-1 bg-white rounded-md shrink-0 shadow-xs flex items-center justify-center"></div>
                                             <div class="text-left leading-tight">
                                                 <span class="text-[9px] font-black uppercase tracking-wider block text-white" id="outQrSidebarTitle">Scan Contact</span>
@@ -842,39 +928,39 @@
                                     <div class="w-[66%] p-8 bg-white flex flex-col justify-between box-border">
                                         <div>
                                             <!-- Top Header -->
-                                            <div class="pb-5 mb-5 border-b-2 border-slate-100" id="headerAccentBox">
+                                            <div class="pb-4 mb-4 border-b-2 border-slate-100" id="headerAccentBox">
                                                 <h1 id="outName" class="text-2xl font-black tracking-tight text-slate-900 uppercase">ISTIAK ISLAM</h1>
                                                 <p id="outJob" class="text-xs font-bold text-blue-600 tracking-wide uppercase mt-0.5">SENIOR FULL-STACK ENGINEER</p>
-                                                <p id="outAbout" class="text-[10px] text-slate-600 mt-2.5 leading-relaxed font-normal text-justify">
+                                                <p id="outAbout" class="text-[10px] text-slate-600 mt-2 leading-snug font-normal text-justify">
                                                     Results-driven software engineer with 5+ years of experience designing high-throughput web applications, cloud microservices, and reactive user interfaces.
                                                 </p>
                                             </div>
 
                                             <!-- Work Experience -->
-                                            <div class="mb-5">
-                                                <div class="flex items-center gap-2 mb-3">
-                                                    <div class="w-2.5 h-2.5 rounded-full bg-blue-600" id="dotWork"></div>
+                                            <div class="mb-4">
+                                                <div class="cv-sec-head">
+                                                    <div class="cv-sec-bar" id="dotWork"></div>
                                                     <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-900" id="titleWork">Work Experience</h3>
                                                 </div>
-                                                <div id="outWork" class="space-y-3.5"></div>
+                                                <div id="outWork" class="space-y-2.5"></div>
                                             </div>
 
                                             <!-- Projects / Achievements -->
-                                            <div id="projectSectionWrap" class="mb-5">
-                                                <div class="flex items-center gap-2 mb-3">
-                                                    <div class="w-2.5 h-2.5 rounded-full bg-blue-600" id="dotProj"></div>
+                                            <div id="projectSectionWrap" class="mb-4">
+                                                <div class="cv-sec-head">
+                                                    <div class="cv-sec-bar" id="dotProj"></div>
                                                     <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-900" id="titleProj">Key Projects</h3>
                                                 </div>
-                                                <div id="outProjects" class="space-y-3"></div>
+                                                <div id="outProjects" class="space-y-2.5"></div>
                                             </div>
 
                                             <!-- Education -->
-                                            <div class="mb-5">
-                                                <div class="flex items-center gap-2 mb-3">
-                                                    <div class="w-2.5 h-2.5 rounded-full bg-blue-600" id="dotEdu"></div>
+                                            <div class="mb-4">
+                                                <div class="cv-sec-head">
+                                                    <div class="cv-sec-bar" id="dotEdu"></div>
                                                     <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-900" id="titleEdu">Education</h3>
                                                 </div>
-                                                <div id="outEdu" class="space-y-3"></div>
+                                                <div id="outEdu" class="space-y-2.5"></div>
                                             </div>
                                         </div>
 
@@ -896,54 +982,54 @@
                                 <div id="layout-executive-header" class="w-full h-full hidden flex-col justify-between p-9 bg-white box-border">
                                     <div>
                                         <!-- Top Executive Ribbon -->
-                                        <div class="flex items-center justify-between pb-5 border-b-2 border-blue-600 mb-6" id="execTopRibbon">
+                                        <div class="flex items-center justify-between gap-4 pb-4 border-b-2 border-blue-600 mb-4" id="execTopRibbon">
                                             <div>
-                                                <h1 id="outNameExec" class="text-3xl font-black tracking-tight text-slate-900 uppercase">ISTIAK ISLAM</h1>
+                                                <h1 id="outNameExec" class="text-[26px] leading-tight font-black tracking-tight text-slate-900 uppercase">ISTIAK ISLAM</h1>
                                                 <p id="outJobExec" class="text-xs font-extrabold text-blue-600 tracking-wider uppercase mt-1">SENIOR FULL-STACK ENGINEER</p>
                                             </div>
                                             <div class="flex items-center gap-4">
                                                 <div id="execQrBox" class="shrink-0 p-1 bg-white border border-slate-200 rounded-md shadow-2xs flex items-center justify-center">
                                                     <div id="outQrExec"></div>
                                                 </div>
-                                                <div class="text-right text-[10px] space-y-1 text-slate-600">
-                                                    <p><span id="outEmailExec">istiak@example.com</span> | <span id="outPhoneExec">+880 1700-000000</span></p>
+                                                <div class="text-right text-[10px] space-y-0.5 text-slate-600 min-w-0">
+                                                    <p><span id="outEmailExec" class="break-all">istiak@example.com</span> | <span id="outPhoneExec">+880 1700-000000</span></p>
                                                     <p><span id="outAddressExec">Dhaka, Bangladesh</span></p>
                                                     <div id="outSocialExec" class="flex flex-wrap justify-end gap-2 text-[9.5px] font-semibold text-blue-600"></div>
                                                 </div>
                                             </div>
                                         </div>
 
-                                        <p id="outAboutExec" class="text-[10.5px] text-slate-600 leading-relaxed mb-6 italic text-justify">
+                                        <p id="outAboutExec" class="text-[10.5px] text-slate-600 leading-snug mb-4 italic text-justify">
                                             Results-driven software engineer with 5+ years of experience designing high-throughput web applications, cloud microservices, and reactive user interfaces.
                                         </p>
 
                                         <!-- 2-Column Balanced Body -->
-                                        <div class="grid grid-cols-12 gap-6">
+                                        <div class="grid grid-cols-12 gap-5">
                                             <!-- Left 8 cols: Experience & Projects -->
-                                            <div class="col-span-8 space-y-5">
+                                            <div class="col-span-8 space-y-4">
                                                 <div>
-                                                    <h3 class="text-xs font-black uppercase tracking-wider text-slate-900 pb-1 mb-2.5 border-b border-slate-200">Experience</h3>
-                                                    <div id="outWorkExec" class="space-y-3"></div>
+                                                    <h3 class="cv-exec-head">Experience</h3>
+                                                    <div id="outWorkExec" class="space-y-2.5"></div>
                                                 </div>
                                                 <div>
-                                                    <h3 class="text-xs font-black uppercase tracking-wider text-slate-900 pb-1 mb-2.5 border-b border-slate-200">Featured Projects</h3>
-                                                    <div id="outProjectsExec" class="space-y-2.5"></div>
+                                                    <h3 class="cv-exec-head">Featured Projects</h3>
+                                                    <div id="outProjectsExec" class="space-y-2"></div>
                                                 </div>
                                             </div>
 
                                             <!-- Right 4 cols: Education, Skills, Languages -->
-                                            <div class="col-span-4 space-y-5">
+                                            <div class="col-span-4 space-y-4">
                                                 <div>
-                                                    <h3 class="text-xs font-black uppercase tracking-wider text-slate-900 pb-1 mb-2.5 border-b border-slate-200">Education</h3>
-                                                    <div id="outEduExec" class="space-y-2.5"></div>
+                                                    <h3 class="cv-exec-head">Education</h3>
+                                                    <div id="outEduExec" class="space-y-2"></div>
                                                 </div>
                                                 <div>
-                                                    <h3 class="text-xs font-black uppercase tracking-wider text-slate-900 pb-1 mb-2.5 border-b border-slate-200">Technical Skills</h3>
-                                                    <div id="outSkillsExec" class="space-y-2"></div>
+                                                    <h3 class="cv-exec-head">Technical Skills</h3>
+                                                    <div id="outSkillsExec" class="space-y-1.5"></div>
                                                 </div>
                                                 <div>
-                                                    <h3 class="text-xs font-black uppercase tracking-wider text-slate-900 pb-1 mb-2.5 border-b border-slate-200">Languages</h3>
-                                                    <div id="outLangsExec" class="space-y-1.5"></div>
+                                                    <h3 class="cv-exec-head">Languages</h3>
+                                                    <div id="outLangsExec" class="space-y-1"></div>
                                                 </div>
                                             </div>
                                         </div>
@@ -959,7 +1045,7 @@
                                 <!-- TEMPLATE VARIANT 3: MINIMAL ATS (CLEAN SINGLE COLUMN) -->
                                 <div id="layout-minimal-ats" class="w-full h-full hidden flex-col justify-between p-10 bg-white box-border font-sans">
                                     <div>
-                                        <div class="flex items-center justify-between pb-4 mb-5 border-b border-slate-300">
+                                        <div class="flex items-center justify-between gap-4 pb-3 mb-4 border-b-2 border-slate-800">
                                             <div class="text-left">
                                                 <h1 id="outNameAts" class="text-2xl font-black text-slate-900 uppercase tracking-wide">ISTIAK ISLAM</h1>
                                                 <p id="outJobAts" class="text-xs font-bold text-slate-700 uppercase mt-0.5 tracking-wider">SENIOR FULL-STACK ENGINEER</p>
@@ -973,32 +1059,32 @@
                                             </div>
                                         </div>
 
-                                        <div class="space-y-4 text-slate-800">
+                                        <div class="space-y-3.5 text-slate-800">
                                             <div>
-                                                <h3 class="text-[11px] font-black uppercase tracking-wider border-b border-slate-400 pb-0.5 mb-1.5 text-slate-900">Professional Summary</h3>
-                                                <p id="outAboutAts" class="text-[10px] leading-relaxed text-slate-700 text-justify">
+                                                <h3 class="cv-ats-head">Professional Summary</h3>
+                                                <p id="outAboutAts" class="text-[10px] leading-snug text-slate-700 text-justify">
                                                     Results-driven software engineer with 5+ years of experience designing high-throughput web applications, cloud microservices, and reactive user interfaces.
                                                 </p>
                                             </div>
 
                                             <div>
-                                                <h3 class="text-[11px] font-black uppercase tracking-wider border-b border-slate-400 pb-0.5 mb-1.5 text-slate-900">Experience</h3>
-                                                <div id="outWorkAts" class="space-y-2.5"></div>
+                                                <h3 class="cv-ats-head">Experience</h3>
+                                                <div id="outWorkAts" class="space-y-2"></div>
                                             </div>
 
                                             <div>
-                                                <h3 class="text-[11px] font-black uppercase tracking-wider border-b border-slate-400 pb-0.5 mb-1.5 text-slate-900">Key Projects</h3>
+                                                <h3 class="cv-ats-head">Key Projects</h3>
                                                 <div id="outProjectsAts" class="space-y-2"></div>
                                             </div>
 
                                             <div>
-                                                <h3 class="text-[11px] font-black uppercase tracking-wider border-b border-slate-400 pb-0.5 mb-1.5 text-slate-900">Education</h3>
+                                                <h3 class="cv-ats-head">Education</h3>
                                                 <div id="outEduAts" class="space-y-2"></div>
                                             </div>
 
                                             <div>
-                                                <h3 class="text-[11px] font-black uppercase tracking-wider border-b border-slate-400 pb-0.5 mb-1.5 text-slate-900">Skills & Competencies</h3>
-                                                <div id="outSkillsAts" class="text-[10px] text-slate-700 flex flex-wrap gap-1.5"></div>
+                                                <h3 class="cv-ats-head">Skills & Competencies</h3>
+                                                <div id="outSkillsAts" class="text-[10px] text-slate-700 flex flex-wrap gap-1"></div>
                                             </div>
                                         </div>
                                     </div>
@@ -1036,7 +1122,7 @@
 
     <div id="drawerActionVerbs" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl max-w-xl w-full p-6 space-y-4 max-h-[85vh] overflow-y-auto">
-            <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
+            <div class="editor-card-head flex items-center justify-between pb-2.5 border-b border-slate-100 dark:border-slate-800">
                 <div class="flex items-center gap-2">
                     <span class="p-1.5 rounded-lg bg-blue-600 text-white flex"><svg class="icon w-4 h-4" aria-hidden="true"><use href="#i-type"></use></svg></span>
                     <div>
@@ -1104,6 +1190,6 @@
         <span id="cvToastIcon" class="flex"><svg class="icon w-4 h-4" aria-hidden="true"><use href="#i-check"></use></svg></span>
         <span id="cvToastMsg">Action completed</span>
     </div>
-    <script src="src/app.js?v=20261217b"></script>
+    <script src="src/app.js?v=20261218a"></script>
 </body>
 </html>

@@ -597,7 +597,7 @@ function formatBulletContent(rawText, style = currentBulletStyle) {
     
     // If only one line without existing bullet symbols, render clean paragraph
     if (lines.length === 1 && !lines[0].startsWith('•') && !lines[0].startsWith('-') && !lines[0].startsWith('*')) {
-        return `<p class="leading-relaxed font-normal text-slate-600 dark:text-slate-300 text-justify">${escapeHtml(lines[0])}</p>`;
+        return `<p class="leading-snug font-normal text-slate-600 text-justify">${escapeHtml(lines[0])}</p>`;
     }
 
     // Render formatted list with chosen bullet style
@@ -606,14 +606,14 @@ function formatBulletContent(rawText, style = currentBulletStyle) {
         const clean = line.replace(/^[•\-*▸◆✓▪\d\.\)]\s*/, '').trim();
         const symbol = getBulletSymbol(style, i);
         return `
-            <div class="flex items-start gap-1.5 mb-1 last:mb-0">
-                <span class="bullet-symbol shrink-0 select-none text-blue-600 font-bold leading-tight">${symbol}</span>
-                <span class="leading-relaxed font-normal text-slate-600 dark:text-slate-300 text-justify flex-1">${escapeHtml(clean)}</span>
+            <div class="flex items-start gap-1.5 mb-0.5 last:mb-0">
+                <span class="bullet-symbol shrink-0 select-none font-bold leading-tight">${symbol}</span>
+                <span class="leading-snug font-normal text-slate-600 text-justify flex-1">${escapeHtml(clean)}</span>
             </div>
         `;
     }).join('');
 
-    return `<div class="bullet-list-container my-1">${formattedItems}</div>`;
+    return `<div class="bullet-list-container">${formattedItems}</div>`;
 }
 
 // QR Contact Code Generator & Settings
@@ -830,6 +830,7 @@ function updateStyling() {
     const bg = safeGetValue('inputSidebarBg', '#1e293b');
     const txt = safeGetValue('inputSidebarTxt', '#ffffff');
     const accent = safeGetValue('inputAccent', '#2563eb');
+    document.documentElement.style.setProperty('--cv-accent', accent);
 
     const cvSidebar = document.getElementById('cvSidebar');
     if (cvSidebar) {
@@ -907,7 +908,7 @@ function setPhotoShape(shape) {
     photoShape = shape;
     const container = document.getElementById('cvPhotoContainer');
     if (container) {
-        container.className = `w-28 h-28 mx-auto bg-white/10 overflow-hidden border-2 border-white/40 shadow-md transition-all ${shape}`;
+        container.className = `w-24 h-24 mx-auto bg-white/10 overflow-hidden border-2 border-white/40 shadow-md transition-all ${shape}`;
     }
     saveToLocalStorage();
 }
@@ -917,7 +918,7 @@ function createBox(containerId, html) {
     const parent = document.getElementById(containerId);
     if (!parent) return;
     const div = document.createElement('div');
-    div.className = "p-3 pr-12 bg-slate-50 dark:bg-slate-800/60 rounded-xl border border-slate-200 dark:border-slate-700/60 relative group transition-all";
+    div.className = "entry-box p-2.5 pr-12 bg-slate-50 dark:bg-slate-800/60 rounded-xl border border-slate-200 dark:border-slate-700/60 relative group transition-all";
     div.innerHTML = html + `
         <button type="button" onclick="this.parentElement.remove(); scheduleSync();" class="absolute top-1.5 right-1.5 min-h-[40px] min-w-[40px] flex items-center justify-center text-slate-500 hover:text-rose-600 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/50 transition" title="Delete entry" aria-label="Delete entry">${icon('x', 'w-4 h-4')}</button>
     `;
@@ -944,7 +945,7 @@ function addSocialLink(data = {}) {
                     ${optionsHtml}
                 </select>
             </div>
-            <input type="text" placeholder="${targetPlatform.placeholder}" value="${value}" class="social-value flex-1 min-w-0 w-full px-2.5 py-1.5 text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg outline-none text-slate-900 dark:text-slate-100" oninput="scheduleSync()">
+            <input type="text" inputmode="url" autocapitalize="none" placeholder="${targetPlatform.placeholder}" value="${value}" class="social-value flex-1 min-w-0 w-full px-2.5 py-1.5 text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg outline-none text-slate-900 dark:text-slate-100" oninput="scheduleSync()">
         </div>
     `);
 }
@@ -1004,7 +1005,7 @@ function addSkill(data = {}) {
     createBox('skillInputList', `
         <div class="flex items-center gap-2">
             <input type="text" placeholder="Skill (e.g. TypeScript)" value="${escapeHtml(data.name || '')}" class="flex-1 min-w-0 px-2.5 py-1.5 text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg outline-none text-slate-900 dark:text-slate-100 skill-name" oninput="scheduleSync()">
-            <input type="number" min="10" max="100" placeholder="%" value="${escapeHtml(data.perc || 85)}" class="w-16 px-2 py-1.5 text-xs font-bold text-center bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg outline-none text-slate-900 dark:text-slate-100 skill-perc" oninput="scheduleSync()">
+            <input type="number" inputmode="numeric" min="10" max="100" placeholder="%" value="${escapeHtml(data.perc || 85)}" class="w-20 px-2 py-1.5 text-xs font-bold text-center bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg outline-none text-slate-900 dark:text-slate-100 skill-perc" oninput="scheduleSync()">
         </div>
     `);
 }
@@ -1013,7 +1014,7 @@ function addLang(data = {}) {
     createBox('langInputList', `
         <div class="flex items-center gap-2">
             <input type="text" placeholder="Language (e.g. English)" value="${escapeHtml(data.name || '')}" class="flex-1 min-w-0 px-2.5 py-1.5 text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg outline-none text-slate-900 dark:text-slate-100 lang-name" oninput="scheduleSync()">
-            <input type="number" min="10" max="100" placeholder="%" value="${escapeHtml(data.perc || 90)}" class="w-16 px-2 py-1.5 text-xs font-bold text-center bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg outline-none text-slate-900 dark:text-slate-100 lang-perc" oninput="scheduleSync()">
+            <input type="number" inputmode="numeric" min="10" max="100" placeholder="%" value="${escapeHtml(data.perc || 90)}" class="w-20 px-2 py-1.5 text-xs font-bold text-center bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg outline-none text-slate-900 dark:text-slate-100 lang-perc" oninput="scheduleSync()">
         </div>
     `);
 }
@@ -1025,8 +1026,8 @@ function addRef(data = {}) {
             <input type="text" placeholder="Company & Title" value="${escapeHtml(data.title || '')}" class="w-full px-2.5 py-1.5 text-xs bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg outline-none text-slate-900 dark:text-slate-100 ref-title" oninput="scheduleSync()">
         </div>
         <div class="grid grid-cols-2 gap-2">
-            <input type="text" placeholder="Email" value="${escapeHtml(data.email || '')}" class="w-full px-2.5 py-1.5 text-xs bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg outline-none text-slate-900 dark:text-slate-100 ref-email" oninput="scheduleSync()">
-            <input type="text" placeholder="Phone" value="${escapeHtml(data.phone || '')}" class="w-full px-2.5 py-1.5 text-xs bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg outline-none text-slate-900 dark:text-slate-100 ref-phone" oninput="scheduleSync()">
+            <input type="email" inputmode="email" autocapitalize="none" placeholder="Email" value="${escapeHtml(data.email || '')}" class="w-full px-2.5 py-1.5 text-xs bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg outline-none text-slate-900 dark:text-slate-100 ref-email" oninput="scheduleSync()">
+            <input type="tel" inputmode="tel" placeholder="Phone" value="${escapeHtml(data.phone || '')}" class="w-full px-2.5 py-1.5 text-xs bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg outline-none text-slate-900 dark:text-slate-100 ref-phone" oninput="scheduleSync()">
         </div>
     `);
 }
@@ -1143,11 +1144,11 @@ function sync() {
         if (skillsOut) {
             skillsOut.innerHTML += `
                 <div>
-                    <div class="flex justify-between text-[9px] font-bold mb-1 opacity-90">
+                    <div class="flex justify-between text-[9px] font-bold mb-1 leading-tight opacity-90">
                         <span>${escapeHtml(sName)}</span>
                         <span>${escapeHtml(sPerc)}%</span>
                     </div>
-                    <div class="w-full h-1.5 bg-white/20 rounded-full overflow-hidden">
+                    <div class="cv-bar w-full bg-white/20 rounded-full overflow-hidden">
                         <div class="h-full rounded-full skill-bar-fill" style="width: ${Math.max(0, Math.min(100, Number(sPerc) || 0))}%; background-color: ${accent}"></div>
                     </div>
                 </div>
@@ -1157,11 +1158,11 @@ function sync() {
         if (skillsExec) {
             skillsExec.innerHTML += `
                 <div>
-                    <div class="flex justify-between text-[9px] font-bold text-slate-800 mb-0.5">
+                    <div class="flex justify-between text-[9px] font-bold text-slate-800 mb-1 leading-tight">
                         <span>${escapeHtml(sName)}</span>
                         <span>${escapeHtml(sPerc)}%</span>
                     </div>
-                    <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
+                    <div class="cv-bar w-full bg-slate-200 rounded-full overflow-hidden">
                         <div class="h-full rounded-full skill-bar-fill" style="width: ${Math.max(0, Math.min(100, Number(sPerc) || 0))}%; background-color: ${accent}"></div>
                     </div>
                 </div>
@@ -1170,7 +1171,7 @@ function sync() {
 
         if (skillsAts) {
             skillsAts.innerHTML += `
-                <span class="px-2 py-0.5 bg-slate-100 border border-slate-300 rounded text-[9.5px] font-semibold">${sName}</span>
+                <span class="px-1.5 py-px bg-slate-100 border border-slate-300 rounded text-[9.5px] font-semibold">${escapeHtml(sName)}</span>
             `;
         }
     });
@@ -1188,11 +1189,11 @@ function sync() {
         if (langOut) {
             langOut.innerHTML += `
                 <div>
-                    <div class="flex justify-between text-[9px] font-bold mb-1 opacity-90">
+                    <div class="flex justify-between text-[9px] font-bold mb-1 leading-tight opacity-90">
                         <span>${escapeHtml(lName)}</span>
                         <span>${escapeHtml(lPerc)}%</span>
                     </div>
-                    <div class="w-full h-1.5 bg-white/20 rounded-full overflow-hidden">
+                    <div class="cv-bar w-full bg-white/20 rounded-full overflow-hidden">
                         <div class="h-full rounded-full skill-bar-fill" style="width: ${Math.max(0, Math.min(100, Number(lPerc) || 0))}%; background-color: ${accent}"></div>
                     </div>
                 </div>
@@ -1229,12 +1230,12 @@ function sync() {
 
         if (workOut) {
             workOut.innerHTML += `
-                <div class="text-[10px] leading-tight">
-                    <div class="flex justify-between items-baseline">
+                <div class="cv-entry text-[10px] leading-tight">
+                    <div class="flex justify-between items-center gap-2">
                         <span class="font-bold text-slate-900 text-[10.5px]">${escapeHtml(role)}</span>
-                        <span class="text-[9px] font-semibold text-slate-500 uppercase">${escapeHtml(dateRange)}</span>
+                        ${dateRange ? `<span class="cv-date-pill">${escapeHtml(dateRange)}</span>` : ''}
                     </div>
-                    <p class="text-[10px] font-semibold text-blue-600 mb-0.5">${escapeHtml(comp)}</p>
+                    <p class="text-[10px] font-semibold cv-accent-text mb-0.5">${escapeHtml(comp)}</p>
                     ${formattedDesc}
                 </div>
             `;
@@ -1242,12 +1243,12 @@ function sync() {
 
         if (workExec) {
             workExec.innerHTML += `
-                <div class="text-[10px]">
-                    <div class="flex justify-between items-baseline font-bold text-slate-900">
+                <div class="cv-entry text-[10px]">
+                    <div class="flex justify-between items-center gap-2 font-bold text-slate-900">
                         <span>${escapeHtml(role)}</span>
-                        <span class="text-[9px] text-slate-500">${escapeHtml(dateRange)}</span>
+                        ${dateRange ? `<span class="cv-date-pill">${escapeHtml(dateRange)}</span>` : ''}
                     </div>
-                    <p class="text-blue-600 font-semibold mb-0.5">${escapeHtml(comp)}</p>
+                    <p class="cv-accent-text font-semibold mb-0.5">${escapeHtml(comp)}</p>
                     ${formattedDesc}
                 </div>
             `;
@@ -1255,8 +1256,8 @@ function sync() {
 
         if (workAts) {
             workAts.innerHTML += `
-                <div class="text-[10px]">
-                    <div class="flex justify-between font-bold text-slate-900">
+                <div class="cv-entry text-[10px]">
+                    <div class="flex justify-between gap-2 font-bold text-slate-900">
                         <span>${escapeHtml(role)} - ${escapeHtml(comp)}</span>
                         <span class="text-[9px] text-slate-600">${escapeHtml(dateRange)}</span>
                     </div>
@@ -1288,10 +1289,10 @@ function sync() {
 
             if (projOut) {
                 projOut.innerHTML += `
-                    <div class="text-[10px] leading-tight">
-                        <div class="flex justify-between items-baseline">
+                    <div class="cv-entry text-[10px] leading-tight">
+                        <div class="flex justify-between items-baseline gap-2">
                             <span class="font-bold text-slate-900 text-[10.5px]">${escapeHtml(name)}</span>
-                            ${tech ? `<span class="text-[9px] font-semibold text-blue-600">${escapeHtml(tech)}</span>` : ''}
+                            ${tech ? `<span class="text-[9px] font-semibold cv-accent-text text-right">${escapeHtml(tech)}</span>` : ''}
                         </div>
                         ${formattedDesc}
                     </div>
@@ -1303,7 +1304,7 @@ function sync() {
                     <div class="text-[10px]">
                         <div class="flex justify-between font-bold text-slate-900">
                             <span>${escapeHtml(name)}</span>
-                            ${tech ? `<span class="text-[9px] text-blue-600 font-medium">${escapeHtml(tech)}</span>` : ''}
+                            ${tech ? `<span class="text-[9px] cv-accent-text font-medium text-right">${escapeHtml(tech)}</span>` : ''}
                         </div>
                         ${formattedDesc}
                     </div>
@@ -1348,14 +1349,14 @@ function sync() {
 
         if (eduOut) {
             eduOut.innerHTML += `
-                <div class="text-[10px] leading-tight">
-                    <div class="flex justify-between items-baseline">
+                <div class="cv-entry text-[10px] leading-tight">
+                    <div class="flex justify-between items-center gap-2">
                         <span class="font-bold text-slate-900 text-[10.5px]">${escapeHtml(degree)}</span>
-                        <span class="text-[9px] font-semibold text-slate-500">${escapeHtml(year)}</span>
+                        ${year ? `<span class="cv-date-pill">${escapeHtml(year)}</span>` : ''}
                     </div>
-                    <div class="flex justify-between text-[9.5px] text-blue-600 font-semibold">
+                    <div class="flex justify-between text-[9.5px] cv-accent-text font-semibold">
                         <span>${escapeHtml(inst)}</span>
-                        ${gpa ? `<span>GPA: ${escapeHtml(gpa)}</span>` : ''}
+                        ${gpa ? `<span class="whitespace-nowrap">GPA: ${escapeHtml(gpa)}</span>` : ''}
                     </div>
                 </div>
             `;
@@ -1363,14 +1364,14 @@ function sync() {
 
         if (eduExec) {
             eduExec.innerHTML += `
-                <div class="text-[10px]">
-                    <div class="flex justify-between font-bold text-slate-900">
+                <div class="cv-entry text-[10px]">
+                    <div class="flex justify-between items-center gap-2 font-bold text-slate-900">
                         <span>${escapeHtml(degree)}</span>
-                        <span class="text-[9px] text-slate-500">${escapeHtml(year)}</span>
+                        ${year ? `<span class="cv-date-pill">${escapeHtml(year)}</span>` : ''}
                     </div>
-                    <div class="flex justify-between text-blue-600 font-semibold">
+                    <div class="flex justify-between cv-accent-text font-semibold">
                         <span>${escapeHtml(inst)}</span>
-                        ${gpa ? `<span class="text-slate-500 text-[9px]">GPA: ${escapeHtml(gpa)}</span>` : ''}
+                        ${gpa ? `<span class="text-slate-500 text-[9px] whitespace-nowrap">GPA: ${escapeHtml(gpa)}</span>` : ''}
                     </div>
                 </div>
             `;
